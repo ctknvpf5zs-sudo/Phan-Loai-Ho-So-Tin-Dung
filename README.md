@@ -2,20 +2,32 @@
 
 Phòng KHƯT 2 – BIDV Hà Nội
 
-Ứng dụng web chạy ngay trên trình duyệt của điện thoại và máy tính, không cần cài đặt. Người dùng tải lên ảnh chụp hoặc bản scan hồ sơ khách hàng gửi qua Zalo, không cần sắp xếp trước. Ứng dụng tự động:
+Ứng dụng web chạy ngay trên trình duyệt của điện thoại và máy tính, không cần cài đặt.
 
-- cắt nền, nắn thẳng, xoay đúng chiều, làm sáng ảnh (giữ màu dấu đỏ, chữ ký xanh);
-- đọc chữ (OCR tiếng Việt) để nhận diện loại giấy tờ và số trang ở cuối trang;
-- sắp xếp đúng thứ tự, cảnh báo trang thiếu hoặc trùng;
-- xuất PDF khổ A4, đặt tên theo mẫu `TenHoSo_TenKhachHang_SoCIF.pdf`, nén mỗi mục dưới 2 MB.
+**Mở ứng dụng:** https://ctknvpf5zs-sudo.github.io/Phan-Loai-Ho-So-Tin-Dung/
 
-Hồ sơ được chia thành 4 mục: Pháp lý, Tín dụng, Tài sản, Tài chính.
+## Chức năng
 
-**Bảo mật:** toàn bộ ảnh được xử lý ngay trên thiết bị của người dùng, không tải lên máy chủ nào. Đóng trang là xóa toàn bộ dữ liệu.
+1. **Tự nhận diện:** chọn nhiều ảnh chụp / PDF hồ sơ khách hàng (ảnh Zalo, không cần đúng thứ tự). Ứng dụng tự:
+   - tìm mép giấy, cắt bỏ nền, nắn phẳng ảnh chụp nghiêng về khổ A4 (như CamScanner);
+   - làm nét: nền trắng, chữ đen đậm, giữ màu dấu đỏ và chữ ký xanh (có các chế độ Tăng cường / Đen trắng / Xám / Màu / Gốc);
+   - nhận diện loại hồ sơ, sắp xếp đúng thứ tự trang, gom thành từng file PDF.
+   Bấm vào ảnh trang bất kỳ để kéo lại 4 góc cắt, xoay, đổi bộ lọc.
+2. **Danh mục:** hồ sơ theo từng loại hình vay (thấu chi, vay món…), đánh dấu bắt buộc, thêm ảnh thủ công.
+3. **Checklist:** bảng kiểm tra hồ sơ đủ / thiếu, xuất kèm file ZIP.
+4. **Tách PDF:** chọn 1 file PDF gộp nhiều hồ sơ → ứng dụng đọc từng trang và tách thành các file riêng (HĐTD.pdf, CCCD.pdf, Sổ đỏ.pdf…), giữ nguyên chất lượng trang gốc.
+
+Mỗi file PDF được nén ≤ 2MB (bật/tắt trong Cài đặt).
+
+## Nhận diện loại hồ sơ
+
+- Bản trên GitHub: đọc chữ tiếng Việt (OCR) **ngay trên máy**, không gửi ảnh đi đâu. Lần đầu mở cần mạng để tải bộ xử lý ảnh (~4MB) và bộ đọc chữ tiếng Việt (~15MB).
+- Bản mở trong Claude: dùng Claude để nhận diện, chính xác hơn với ảnh chụp xấu, trang không có tiêu đề.
+
+Dữ liệu khách hàng không được lưu lại sau khi đóng trang.
 
 ## Tệp trong kho
 
 - `index.html` – ứng dụng (một tệp duy nhất).
-- `HuongDan_PhanLoaiHoSoTinDung_Doc.mp4` – video hướng dẫn sử dụng 1 phút, khổ dọc.
-
-Lần đầu mở ứng dụng cần có mạng để tải bộ đọc chữ tiếng Việt và bộ xử lý ảnh.
+- `phien-ban-cu.html` – phiên bản trước (4 mục Pháp lý / Tín dụng / Tài sản / Tài chính).
+- `HuongDan_PhanLoaiHoSoTinDung_Doc.mp4` – video hướng dẫn phiên bản trước.
