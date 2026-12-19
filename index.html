@@ -270,7 +270,7 @@ function detectCV(cv,canvas){
  const w=sm.width,h=sm.height,imgA=w*h;
  const src=cv.imread(sm),rgb=new cv.Mat(),gray=new cv.Mat(),hsv=new cv.Mat(),tmp=new cv.Mat(),edges=new cv.Mat(),acc=cv.Mat.zeros(h,w,cv.CV_8UC1);
  const mats=[src,rgb,gray,hsv,tmp,edges,acc];
- const cands=[];let emap=null;
+ const cands=[];let emap=null,closedD=null;
  try{
   cv.cvtColor(src,rgb,cv.COLOR_RGBA2RGB);cv.cvtColor(rgb,gray,cv.COLOR_RGB2GRAY);cv.cvtColor(rgb,hsv,cv.COLOR_RGB2HSV);
   const chans=new cv.MatVector();cv.split(hsv,chans);const sat=chans.get(1).clone();chans.delete();mats.push(sat);
@@ -289,6 +289,7 @@ function detectCV(cv,canvas){
   // 1) Canny nhiều ngưỡng trên ảnh xám đã làm mờ
   const bl=new cv.Mat();mats.push(bl);cv.GaussianBlur(gray,bl,new cv.Size(5,5),0);
   cv.Canny(bl,edges,15,45);cv.dilate(edges,tmp,k5);emap=new Uint8Array(tmp.data);
+  {const kc=cv.getStructuringElement(cv.MORPH_ELLIPSE,new cv.Size(17,17));cv.morphologyEx(bl,tmp,cv.MORPH_CLOSE,kc);kc.delete();cv.GaussianBlur(tmp,tmp,new cv.Size(5,5),0);closedD=new Uint8Array(tmp.data)}
   const med=(()=>{const d=bl.data,hst=new Uint32Array(256);for(let i=0;i<d.length;i++)hst[d[i]]++;let a=0;for(let i=0;i<256;i++){a+=hst[i];if(a>=d.length/2)return i}return 128})();
   for(const [lo,hi_] of [[Math.max(10,.5*med),Math.min(255,1.2*med)],[20,60],[40,120],[8,30]]){
    cv.Canny(bl,edges,lo,hi_);cv.dilate(edges,tmp,k3);cv.morphologyEx(tmp,edges,cv.MORPH_CLOSE,k5);
@@ -306,14 +307,24 @@ function detectCV(cv,canvas){
   cv.Canny(tmp,edges,10,35);cv.dilate(edges,tmp,k3);cv.rectangle(tmp,new cv.Point(0,0),new cv.Point(w-1,h-1),new cv.Scalar(255),1);tryEdges(tmp,'close');
  }finally{mats.forEach(m=>{try{m.delete()}catch(e){}})}
  if(!cands.length)return null;
- // chấm điểm: mép tứ giác phải nằm trên cạnh thật của ảnh (không tính biên khung hình)
- cands.forEach(c=>{let hit=0,tot=0;for(let i=0;i<4;i++){const a=c.q[i],b=c.q[(i+1)%4];for(let t=0;t<60;t++){const x=Math.round(a[0]+(b[0]-a[0])*t/60),y=Math.round(a[1]+(b[1]-a[1])*t/60);
-   tot++;if(x<3||y<3||x>w-4||y>h-4)continue;if(emap[y*w+x])hit++}}c.sup=hit/tot;
-  c.votes=cands.filter(o=>o.q.every((p,i)=>dist(p,c.q[i])<Math.max(w,h)*.03)).length;
-  c.score=(c.a/imgA)*Math.pow(c.sup,2)*(1+.1*Math.min(4,c.votes))});
+ // chấm điểm từng tứ giác:
+ //  - sup: tỉ lệ mép nằm trên cạnh thật (bỏ qua đoạn trùng khung ảnh — giấy bị cắt khỏi khung)
+ //  - con: chênh sáng hai bên mép trên ảnh đã xóa chữ → loại khung "khối chữ" nằm giữa tờ giấy
+ const D=Math.max(6,Math.round(Math.max(w,h)*.018)),at=(x,y)=>closedD[Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x))];
+ for(const c of cands){let hit=0,real=0,tot=0,cs=0,cn=0;const cx=c.q.reduce((s,p)=>s+p[0],0)/4,cy=c.q.reduce((s,p)=>s+p[1],0)/4;
+  for(let i=0;i<4;i++){const a=c.q[i],b=c.q[(i+1)%4];let nx=-(b[1]-a[1]),ny=b[0]-a[0];const L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;
+   const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}
+   for(let t=1;t<60;t++){const fx=a[0]+(b[0]-a[0])*t/60,fy=a[1]+(b[1]-a[1])*t/60,x=Math.round(fx),y=Math.round(fy);tot++;
+    if(x<4||y<4||x>w-5||y>h-5)continue;real++;if(emap[y*w+x])hit++;
+    const ox=Math.round(fx+nx*D),oy=Math.round(fy+ny*D),ix=Math.round(fx-nx*D),iy=Math.round(fy-ny*D);
+    if(ox<0||oy<0||ox>=w||oy>=h)continue;cs+=Math.abs(at(ox,oy)-at(ix,iy));cn++}}
+  c.real=real/tot;c.sup=real?hit/real:0;c.con=cn?cs/cn:0;
+  c.score=c.real<.18||c.sup<.4||c.con<5?0:Math.pow(c.a/imgA,1.5)*c.sup*c.sup*Math.min(1,c.con/25)}
+ cands.forEach(c=>{c.votes=cands.filter(o=>o.q.every((p,i)=>dist(p,c.q[i])<Math.max(w,h)*.03)).length;c.score*=1+.05*Math.min(4,c.votes)});
  cands.sort((a,b)=>b.score-a.score);
- if(window.SCAN_DEBUG)console.log(JSON.stringify(cands.slice(0,6).map(c=>({tag:c.tag,a:+(c.a/imgA).toFixed(2),sup:+c.sup.toFixed(2),v:c.votes,q:c.q}))));
- const best=cands[0];if(best.sup<.35)return null;
+ if(window.SCAN_DEBUG)console.log(JSON.stringify(cands.slice(0,5).map(c=>({tag:c.tag,a:+(c.a/imgA).toFixed(2),r:+c.real.toFixed(2),sup:+c.sup.toFixed(2),con:+c.con.toFixed(1),q:c.q}))));
+ if(!cands[0].score)return null;
+ const best=cands[0];
  // co vào 0,5% để bỏ viền mép giấy/bóng
  const cx=best.q.reduce((s,p)=>s+p[0],0)/4,cy=best.q.reduce((s,p)=>s+p[1],0)/4;
  return best.q.map(p=>[(p[0]+(cx-p[0])*.012)/sc,(p[1]+(cy-p[1])*.012)/sc])}
@@ -344,7 +355,7 @@ async function detect(canvas){const cv=(await loadCV())?.cv;if(cv){try{return {q
 const A4=Math.SQRT2;
 function outSize(q,maxOut){const[tl,tr,br,bl]=q;let W=(dist(tl,tr)+dist(bl,br))/2,H=(dist(tl,bl)+dist(tr,br))/2;
  // gần tỉ lệ A4 thì chuẩn hóa A4 như máy scan
- const r=H/W;if(Math.abs(r-A4)/A4<.09)H=W*A4;else if(Math.abs(1/r-A4)/A4<.09)W=H*A4;
+ const r=H/W;if(Math.abs(r-A4)/A4<.05)H=W*A4;else if(Math.abs(1/r-A4)/A4<.05)W=H*A4;
  const k=maxOut/Math.max(W,H);return [Math.round(W*k),Math.round(H*k)]}
 function homog(src,dst){const A=[],B=[];for(let i=0;i<4;i++){const[x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);B.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);B.push(v)}
  for(let i=0;i<8;i++){let m=i;for(let r=i+1;r<8;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[B[i],B[m]]=[B[m],B[i]];
