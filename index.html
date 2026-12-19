@@ -126,7 +126,7 @@ dialog.ed[open]{display:flex;flex-direction:column}
 <body>
 <header><div class="hd">
   <div class="logo" id="logo"></div>
-  <div><h1 id="unit"></h1><p>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân</p></div>
+  <div><h1 id="unit"></h1><p>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 19/12/2026 (2)</span></p></div>
   <button class="gear" id="gear" aria-label="Cài đặt">⚙</button>
 </div></header>
 <main>
@@ -327,7 +327,7 @@ function detectCV(cv,canvas){
  const best=cands[0];
  // co vào 0,5% để bỏ viền mép giấy/bóng
  const cx=best.q.reduce((s,p)=>s+p[0],0)/4,cy=best.q.reduce((s,p)=>s+p[1],0)/4;
- return best.q.map(p=>[(p[0]+(cx-p[0])*.012)/sc,(p[1]+(cy-p[1])*.012)/sc])}
+ const out=best.q.map(p=>[(p[0]+(cx-p[0])*.012)/sc,(p[1]+(cy-p[1])*.012)/sc]);out.real=best.real;return out}
 
 /* ---- dự phòng JS thuần (Otsu + vùng sáng lớn nhất) ---- */
 function detectJS(c){
@@ -349,7 +349,48 @@ function detectJS(c){
  const q=[tl,tr,br,bl].map(p=>[p[0]/s,p[1]/s]);
  const area=polyArea(q)*s*s;if(area<.12*n||bestA/area<.62)return null;return q}
 
-async function detect(canvas){const cv=(await loadCV())?.cv;if(cv){try{return {q:detectCV(cv,canvas),engine:'cv'}}catch(e){console.warn(e)}}return {q:detectJS(canvas),engine:'js'}}
+
+/* ---- khi không thấy mép giấy (giấy tràn khung): căn theo dòng chữ — xoay thẳng + cắt lề đều quanh nội dung ---- */
+function textFrameCV(cv,canvas){
+ const W0=canvas.width,H0=canvas.height,sc=1000/Math.max(W0,H0),sm=mk(W0*sc,H0*sc);sm.getContext('2d').drawImage(canvas,0,0,sm.width,sm.height);
+ const w=sm.width,h=sm.height,src=cv.imread(sm),g=new cv.Mat(),bin=new cv.Mat(),lab=new cv.Mat(),st=new cv.Mat(),cen=new cv.Mat(),ms=[src,g,bin,lab,st,cen];
+ try{
+  cv.cvtColor(src,g,cv.COLOR_RGBA2GRAY);cv.GaussianBlur(g,g,new cv.Size(3,3),0);
+  cv.adaptiveThreshold(g,bin,255,cv.ADAPTIVE_THRESH_MEAN_C,cv.THRESH_BINARY_INV,31,15);
+  const n=cv.connectedComponentsWithStats(bin,lab,st,cen,8,cv.CV_32S),S_=st.data32S,keep=new Uint8Array(n),boxes=[];
+  for(let i=1;i<n;i++){const x=S_[i*5],y=S_[i*5+1],bw=S_[i*5+2],bh=S_[i*5+3],a=S_[i*5+4];
+   if(a<8||bw>w*.3||bh>h*.12||x<=3||y<=3||x+bw>=w-3||y+bh>=h-3)continue;if(bw*bh>a*25&&bw*bh>400)continue;// bỏ khung/viền rỗng
+   keep[i]=1;boxes.push([x,y,bw,bh,a])}
+  if(boxes.length<40)return null;
+  const mask=cv.Mat.zeros(h,w,cv.CV_8UC1);ms.push(mask);const L=lab.data32S,M=mask.data;for(let i=0;i<L.length;i++)if(keep[L[i]])M[i]=255;
+  // độ nghiêng: nối chữ thành dòng rồi đo góc các dòng dài
+  const lines=new cv.Mat(),k=cv.getStructuringElement(cv.MORPH_RECT,new cv.Size(Math.round(w/35),3));ms.push(lines,k);
+  cv.morphologyEx(mask,lines,cv.MORPH_CLOSE,k);
+  const cs=new cv.MatVector(),hi=new cv.Mat();cv.findContours(lines,cs,hi,cv.RETR_EXTERNAL,cv.CHAIN_APPROX_SIMPLE);const angs=[];
+  for(let i=0;i<cs.size();i++){const c=cs.get(i),r=cv.minAreaRect(c);c.delete();let {width:rw,height:rh}=r.size,ang=r.angle;
+   if(rw<rh){[rw,rh]=[rh,rw];ang+=90}while(ang>45)ang-=90;while(ang<-45)ang+=90;
+   if(rw>w*.18&&rw>rh*6)angs.push([ang,rw])}
+  cs.delete();hi.delete();
+  let ang=0;if(angs.length>=3){angs.sort((a,b)=>a[0]-b[0]);const tot=angs.reduce((s,a)=>s+a[1],0);let acc=0;for(const [a,wt] of angs){acc+=wt;if(acc>=tot/2){ang=a;break}}}
+  if(Math.abs(ang)>20)ang=0;
+  // khung nội dung trong hệ trục đã xoay thẳng
+  const t=-ang*Math.PI/180,co=Math.cos(t),si=Math.sin(t),cx=w/2,cy=h/2,rot=(x,y)=>[(x-cx)*co-(y-cy)*si,(x-cx)*si+(y-cy)*co];
+  const xs=[],ys=[];for(const [x,y,bw,bh] of boxes)for(const [px,py] of [[x,y],[x+bw,y],[x,y+bh],[x+bw,y+bh]]){const [u,v]=rot(px,py);xs.push(u);ys.push(v)}
+  xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const pc=(a,p)=>a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))];
+  let x0=pc(xs,.004),x1=pc(xs,.996),y0=pc(ys,.004),y1=pc(ys,.996);const bw=x1-x0,bh=y1-y0;
+  if(bw*bh<w*h*.12)return null;
+  const mx=Math.max(bw,bh*.7)*.07,my=mx;x0-=mx;x1+=mx;y0-=my;y1+=my;
+  // không ép góc vào trong ảnh (giữ đúng góc xoay); phần ngoài ảnh được tô trắng khi nắn
+  const back=(u,v)=>{const x=u*co+v*si+cx,y=-u*si+v*co+cy;return [x/sc,y/sc]};
+  return [back(x0,y0),back(x1,y0),back(x1,y1),back(x0,y1)]
+ }finally{ms.forEach(m=>{try{m.delete()}catch(e){}})}}
+async function detect(canvas){const cv=(await loadCV())?.cv;
+ if(cv){let q=null;try{q=detectCV(cv,canvas)}catch(e){console.warn(e)}// giấy tràn khung (≥2 cạnh nằm ngoài ảnh) → căn theo dòng chữ cho thẳng, lề đều
+  if(q&&q.real>=.55)return {q,engine:'cv',how:'paper'};
+  let t=null;try{t=textFrameCV(cv,canvas)}catch(e){console.warn(e)}
+  if(t)return {q:t,engine:'cv',how:'text'};if(q)return {q,engine:'cv',how:'paper'};
+  return {q:null,engine:'cv',how:null}}
+ return {q:detectJS(canvas),engine:'js'}}
 
 /* ---- nắn phẳng ---- */
 const A4=Math.SQRT2;
@@ -363,6 +404,7 @@ function homog(src,dst){const A=[],B=[];for(let i=0;i<4;i++){const[x,y]=src[i],[
  return B.map((b,i)=>b/A[i][i])}
 function warpJS(c,q,W,H){const m=homog([[0,0],[W,0],[W,H],[0,H]],q),sw=c.width,sh=c.height,S_=c.getContext('2d').getImageData(0,0,sw,sh).data,o=mk(W,H),ox=o.getContext('2d'),od=ox.createImageData(W,H),D=od.data;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const den=m[6]*x+m[7]*y+1,sx=(m[0]*x+m[1]*y+m[2])/den,sy=(m[3]*x+m[4]*y+m[5])/den;
+  if(sx<-1||sy<-1||sx>sw||sy>sh){const o_=(y*W+x)*4;D[o_]=D[o_+1]=D[o_+2]=D[o_+3]=255;continue}
   const x0=Math.max(0,Math.min(sw-2,sx|0)),y0=Math.max(0,Math.min(sh-2,sy|0)),fx=Math.min(1,Math.max(0,sx-x0)),fy=Math.min(1,Math.max(0,sy-y0)),i0=(y0*sw+x0)*4,i1=i0+sw*4,o_=(y*W+x)*4;
   for(let ch=0;ch<3;ch++){const a=S_[i0+ch]+(S_[i0+4+ch]-S_[i0+ch])*fx,b=S_[i1+ch]+(S_[i1+4+ch]-S_[i1+ch])*fx;D[o_+ch]=a+(b-a)*fy}D[o_+3]=255}
  ox.putImageData(od,0,0);return o}
@@ -373,7 +415,7 @@ async function warp(canvas,q,maxOut=2480){
  if(!cv)return warpJS(canvas,q,W,H);
  const src=cv.imread(canvas),dst=new cv.Mat(),
   sp=cv.matFromArray(4,1,cv.CV_32FC2,q.flat()),dp=cv.matFromArray(4,1,cv.CV_32FC2,[0,0,W,0,W,H,0,H]),M=cv.getPerspectiveTransform(sp,dp);
- try{cv.warpPerspective(src,dst,M,new cv.Size(W,H),cv.INTER_CUBIC,cv.BORDER_REPLICATE,new cv.Scalar());const o=mk(W,H);cv.imshow(o,dst);return o}
+ try{cv.warpPerspective(src,dst,M,new cv.Size(W,H),cv.INTER_CUBIC,cv.BORDER_CONSTANT,new cv.Scalar(255,255,255,255));const o=mk(W,H);cv.imshow(o,dst);return o}
  finally{[src,dst,sp,dp,M].forEach(m=>m.delete())}}
 
 /* ---- bộ lọc ---- */
