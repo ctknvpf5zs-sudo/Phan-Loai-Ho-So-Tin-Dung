@@ -35,8 +35,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .chip{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
 .chip.bad{background:light-dark(#fde7e4,#3a1916);color:var(--red)}
 .chip.good{background:light-dark(#e1f4e7,#15301f);color:var(--ok)}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px 0 8px}
-.tabs button{height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;padding:0 4px;line-height:1.15}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,.8fr);gap:6px;padding:12px 0 8px}
+.tabs button small{display:block;font-weight:500;font-size:11px;opacity:.8}
+.tabs button{min-height:52px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;padding:0 4px;line-height:1.15}
 .tabs button[aria-selected=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
 .drop{display:block;border:2px dashed var(--teal2);border-radius:16px;padding:26px 16px;text-align:center;background:var(--soft);cursor:pointer}
 .drop b{display:block;font-size:18px;color:var(--teal2)}
@@ -139,7 +140,7 @@ header{position:relative;overflow:hidden}
 <body>
 <header><div class="snow" aria-hidden="true"><i style="left:8%;animation-duration:7s;animation-delay:-1s;font-size:10px">❄</i><i style="left:22%;animation-duration:9s;animation-delay:-4s;font-size:8px">❄</i><i style="left:37%;animation-duration:6s;animation-delay:-2s;font-size:12px">❄</i><i style="left:51%;animation-duration:8s;animation-delay:-6s;font-size:9px">❄</i><i style="left:64%;animation-duration:10s;animation-delay:-3s;font-size:11px">❄</i><i style="left:78%;animation-duration:7s;animation-delay:-5s;font-size:8px">❄</i><i style="left:90%;animation-duration:9s;animation-delay:-0s;font-size:10px">❄</i><i style="left:46%;animation-duration:11s;animation-delay:-8s;font-size:7px">❄</i><i class="st" style="right:18%;top:10px;font-size:14px">★</i><i class="st" style="right:30%;top:58px;font-size:10px;animation-delay:-1s">★</i></div><div class="hd">
   <div class="logo" id="logo"></div>
-  <div><h1 id="unit"></h1><p><span class="xm" style="color:#ffd9d9">Merry Christmas · </span>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 20/12/2026 (2)</span></p></div>
+  <div><h1 id="unit"></h1><p><span class="xm" style="color:#ffd9d9">Merry Christmas · </span>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 20/12/2026 (3)</span></p></div>
   <button class="gear" id="gear" aria-label="Cài đặt">⚙</button>
 </div></header>
 <main>
@@ -154,13 +155,24 @@ header{position:relative;overflow:hidden}
   </section>
 
   <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="auto" aria-selected="true">1. Tự nhận diện</button>
-    <button role="tab" data-tab="man" aria-selected="false">2. Danh mục</button>
-    <button role="tab" data-tab="chk" aria-selected="false">3. Checklist</button>
-    <button role="tab" data-tab="split" aria-selected="false">4. Tách PDF</button>
+    <button role="tab" data-tab="split" aria-selected="true">1. Tự động tách file PDF tổng hợp</button>
+    <button role="tab" data-tab="auto" aria-selected="false">2. Tự động nhận diện ảnh tổng hợp</button>
+    <button role="tab" data-tab="chk" aria-selected="false">3. Checklist<small>bổ trợ</small></button>
   </nav>
 
-  <section id="t-auto" class="card">
+  <section id="t-split" class="card">
+    <label class="drop">
+      <b>Chọn file PDF tổng hợp (hoặc ZIP chứa PDF)</b>
+      <span>Hệ thống nhận diện từng trang và tách thành từng file hồ sơ riêng, giữ nguyên chất lượng trang gốc</span>
+      <input type="file" id="fSplit" multiple accept="application/pdf,.zip,application/zip">
+    </label>
+    <div class="prog" id="sprog"><i></i></div>
+    <div class="status" id="sst"></div>
+    <div class="flex" style="margin-top:8px"><button class="btn" id="sReAI">Nhận diện lại</button><button class="btn" id="sClear">Xóa danh sách</button></div>
+    <div id="sOut"></div>
+  </section>
+
+  <section id="t-auto" class="card" hidden>
     <label class="drop">
       <b>Chọn ảnh / PDF hồ sơ</b>
       <span>Chọn nhiều ảnh, PDF hoặc file ZIP một lúc, không cần đúng thứ tự trang</span>
@@ -172,7 +184,11 @@ header{position:relative;overflow:hidden}
     <div id="groups" style="margin-top:8px"></div>
   </section>
 
-  <section id="t-man" class="card" hidden>
+
+  <section id="t-chk" class="card" hidden>
+    <div id="chk"></div>
+    <div class="flex" style="margin-top:12px"><button class="btn" id="copyChk">Sao chép checklist</button></div>
+    <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;color:var(--teal2)">Tùy chỉnh danh mục hồ sơ (bắt buộc, thêm ảnh, thêm loại hồ sơ)</summary>
     <div id="tree"></div>
     <h3 style="font-size:16px;margin:18px 0 6px">Thêm hồ sơ vào danh mục của loại hình này</h3>
     <div class="row2">
@@ -180,24 +196,9 @@ header{position:relative;overflow:hidden}
       <select id="cSec"></select>
     </div>
     <div class="flex" style="margin-top:8px"><button class="btn teal" id="cAdd">Thêm vào danh mục</button></div>
+  </details>
   </section>
 
-  <section id="t-chk" class="card" hidden>
-    <div id="chk"></div>
-    <div class="flex" style="margin-top:12px"><button class="btn" id="copyChk">Sao chép checklist</button></div>
-  </section>
-
-  <section id="t-split" class="card" hidden>
-    <label class="drop">
-      <b>Chọn file PDF tổng hợp (hoặc ZIP chứa PDF)</b>
-      <span>Hệ thống nhận diện từng trang và tách thành từng file hồ sơ riêng, giữ nguyên chất lượng trang gốc</span>
-      <input type="file" id="fSplit" multiple accept="application/pdf,.zip,application/zip">
-    </label>
-    <div class="prog" id="sprog"><i></i></div>
-    <div class="status" id="sst"></div>
-    <div class="flex" style="margin-top:8px"><button class="btn" id="sReAI">Nhận diện lại</button><button class="btn" id="sClear">Xóa danh sách</button></div>
-    <div id="sOut"></div>
-  </section>
 
   <section id="res" class="card" hidden aria-live="polite">
     <h3 style="font-size:16px;margin:0">File kết quả</h3>
@@ -246,6 +247,11 @@ header{position:relative;overflow:hidden}
     <div class="row"><button class="btn" id="edX">Hủy</button><button class="btn pri" id="edOk">Áp dụng</button></div>
   </div>
 </dialog>
+<dialog id="askChk"><form method="dialog">
+  <h3 style="margin:0 0 6px">In kèm checklist?</h3>
+  <p style="margin:0 0 14px;color:var(--mute);font-size:15px">Bạn có cần in 1 bản checklist các hồ sơ đã tách không? Checklist liệt kê hồ sơ đủ / thiếu theo loại hình vay đang chọn, được thêm vào file tải về.</p>
+  <div class="flex" style="justify-content:flex-end"><button class="btn" value="no">Không cần</button><button class="btn pri" value="yes">Có, kèm checklist</button></div>
+</form></dialog>
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -522,7 +528,7 @@ const LIMIT=2*1024*1024;
 
 /* ---------- trạng thái ---------- */
 const ls={get(k,d){try{const v=localStorage.getItem('hs_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hs_'+k,JSON.stringify(v))}catch(e){}}};
-const S={pages:[],seq:0,tab:'auto',busy:false,
+const S={pages:[],seq:0,tab:'split',busy:false,
  unit:ls.get('unit','Phòng KHƯT 2'),logo:ls.get('logo',null),cifName:ls.get('cifName',false),
  theme:ls.get('theme','auto'),flt:ls.get('flt',ls.get('enh',true)?'magic':'none'),lim:ls.get('lim',true),
  req:ls.get('req',{}),custom:ls.get('custom',{})};
@@ -534,6 +540,7 @@ function docOf(code){return docsAll().find(d=>d[0]===code)||(code==='KHAC'?KHAC:
 function applicable(){const t=type();return docsAll().filter(d=>d[4].includes(t))}
 function isReq(d){const k=type()+':'+d[0];if(k in S.req)return S.req[k];const v=d[5];return v==='M'?type().startsWith('M_'):v==='TC'?type().startsWith('TC_'):!!v}
 const pagesOf=code=>S.pages.filter(p=>p.code===code).sort((a,b)=>a.pos-b.pos);
+const cnt=code=>pagesOf(code).length+(typeof SP!=='undefined'?SP.pages.filter(p=>p.code===code).length:0);
 function nextPos(code){return Math.max(0,...S.pages.filter(p=>p.code===code).map(p=>p.pos))+1}
 
 /* ---------- xử lý ảnh ---------- */
@@ -696,28 +703,29 @@ function strip(code){const ps=pagesOf(code);return `<div class="strip">${ps.map(
  <select data-act="code" aria-label="Loại hồ sơ">${codeOptions(p.code)}</select>
  <div class="tools"><button data-act="left" aria-label="Lên trước">◀</button><button data-act="rot" aria-label="Xoay">⟳</button><button data-act="edit" aria-label="Chỉnh góc cắt">✂</button><button data-act="right" aria-label="Ra sau">▶</button><button data-act="del" aria-label="Xóa">✕</button></div></div>`).join('')}</div>`}
 function groupCodes(){const have=[...new Set(S.pages.map(p=>p.code))];const order=[...docsAll().map(d=>d[0]),'KHAC'];return have.sort((a,b)=>order.indexOf(a)-order.indexOf(b))}
+function allCodes(){const have=[...new Set([...S.pages,...SP.pages].map(p=>p.code))];const order=[...docsAll().map(d=>d[0]),'KHAC'];return have.sort((a,b)=>order.indexOf(a)-order.indexOf(b))}
 function renderGroups(){const cs=groupCodes();$('groups').innerHTML=cs.length?cs.map(c=>{const d=docOf(c),n=pagesOf(c).length;
  return `<div class="grp"><div class="gh"><b>${esc(d[1])}.pdf</b><small>${esc(d[2])} · ${n} trang</small></div>${strip(c)}</div>`}).join(''):'<div class="empty">Chưa có hồ sơ. Chọn ảnh hoặc PDF ở trên — hệ thống tự tìm mép giấy, cắt nền, làm nét, nhận diện loại hồ sơ và sắp xếp trang.</div>'}
-function statusOf(d,groupsOK){const n=pagesOf(d[0]).length;if(n)return ['ok','Đủ'];const r=isReq(d);if(r&&d[6]&&groupsOK[d[6]])return ['alt','Đã có thay thế'];return r?['miss','Thiếu']:['opt','Không bắt buộc']}
-function groupsOK(){const g={};for(const d of applicable())if(d[6]&&pagesOf(d[0]).length)g[d[6]]=true;return g}
+function statusOf(d,groupsOK){const n=cnt(d[0]);if(n)return ['ok','Đủ'];const r=isReq(d);if(r&&d[6]&&groupsOK[d[6]])return ['alt','Đã có thay thế'];return r?['miss','Thiếu']:['opt','Không bắt buộc']}
+function groupsOK(){const g={};for(const d of applicable())if(d[6]&&cnt(d[0]))g[d[6]]=true;return g}
 function renderTree(){const g=groupsOK(),ap=applicable();$('tree').innerHTML=SECS.map(([s,sn])=>{const ds=ap.filter(d=>d[3]===s);if(!ds.length)return '';
  return `<div class="sec"><h3>${sn}</h3>${ds.map(d=>{const[k,t]=statusOf(d,g),n=pagesOf(d[0]).length,cu=d[0].startsWith('U_');
   return `<div class="it" data-code="${esc(d[0])}"><div><div class="nm">${esc(d[2])}</div><div class="meta"><span class="pill p-${k}">${t}</span>${n?`<span>${n} trang</span>`:''}${d[6]&&isReq(d)?`<span>${GNAME[d[6]]}</span>`:''}</div></div>
   <div class="flex" style="justify-content:flex-end"><label class="tg"><input type="checkbox" data-act="req"${isReq(d)?' checked':''}> Bắt buộc</label><span class="btn add">+ Ảnh<input type="file" multiple accept="image/*,application/pdf" data-act="addm" aria-label="Thêm ảnh ${esc(d[2])}"></span>${cu?'<button class="btn" data-act="cdel" aria-label="Xóa mục">✕</button>':''}</div>
   ${n?strip(d[0]):''}</div>`}).join('')}</div>`}).join('')}
 function checklistRows(){const g=groupsOK(),ap=applicable(),rows=[];let stt=0;
- for(const [s,sn] of SECS){const ds=ap.filter(d=>d[3]===s);if(!ds.length)continue;rows.push({sec:sn});for(const d of ds){const[k,t]=statusOf(d,g);rows.push({stt:++stt,name:d[2],req:isReq(d),n:pagesOf(d[0]).length,k,t})}}
- const apc=new Set(ap.map(d=>d[0])),extra=groupCodes().filter(c=>!apc.has(c));
- if(extra.length){rows.push({sec:'Hồ sơ ngoài danh mục'});for(const c of extra)rows.push({stt:++stt,name:docOf(c)[2],req:false,n:pagesOf(c).length,k:'ok',t:'Có'})}
+ for(const [s,sn] of SECS){const ds=ap.filter(d=>d[3]===s);if(!ds.length)continue;rows.push({sec:sn});for(const d of ds){const[k,t]=statusOf(d,g);rows.push({stt:++stt,name:d[2],req:isReq(d),n:cnt(d[0]),k,t})}}
+ const apc=new Set(ap.map(d=>d[0])),extra=allCodes().filter(c=>!apc.has(c));
+ if(extra.length){rows.push({sec:'Hồ sơ ngoài danh mục'});for(const c of extra)rows.push({stt:++stt,name:docOf(c)[2],req:false,n:cnt(c),k:'ok',t:'Có'})}
  return rows}
 function renderChk(){const rows=checklistRows(),miss=rows.filter(r=>r.k==='miss');
  $('chk').innerHTML=`<p style="margin:0 0 10px"><b>${miss.length?`Còn thiếu ${miss.length} hồ sơ bắt buộc`:'Đã đủ hồ sơ bắt buộc'}</b><br><span style="color:var(--mute);font-size:14px">${esc(TNAME[type()])}</span></p>
  <table><thead><tr><th>STT</th><th>Hồ sơ</th><th>Bắt buộc</th><th class="r">Số trang</th><th>Tình trạng</th></tr></thead><tbody>${rows.map(r=>r.sec?`<tr class="sh"><td colspan="5">${esc(r.sec)}</td></tr>`:
  `<tr><td>${r.stt}</td><td>${esc(r.name)}</td><td class="c">${r.req?'✓':''}</td><td class="r">${r.n||''}</td><td><span class="pill p-${r.k}">${r.t}</span></td></tr>`).join('')}</tbody></table>`}
-function renderSum(){const rows=checklistRows(),miss=rows.filter(r=>r.k==='miss').length,files=groupCodes().length;
- $('sum').innerHTML=`<span class="chip">${S.pages.length} trang</span><span class="chip">${files} file PDF</span><span class="chip ${miss?'bad':'good'}">${miss?'Thiếu '+miss+' hồ sơ bắt buộc':'Đủ hồ sơ bắt buộc'}</span>`}
-function render(){renderSum();if(S.tab==='auto')renderGroups();if(S.tab==='man')renderTree();if(S.tab==='chk')renderChk();if(S.tab==='split')spRender();
- $('zip').disabled=S.busy||(S.tab==='split'?!SP.pages.length:!S.pages.length);$('zip').textContent=S.tab==='split'?'Tải ZIP các file đã tách':'Tải file ZIP hồ sơ';
+function renderSum(){const rows=checklistRows(),miss=rows.filter(r=>r.k==='miss').length,files=allCodes().length;
+ $('sum').innerHTML=`<span class="chip">${S.pages.length+SP.pages.length} trang</span><span class="chip">${files} file PDF</span><span class="chip ${miss?'bad':'good'}">${miss?'Thiếu '+miss+' hồ sơ bắt buộc':'Đủ hồ sơ bắt buộc'}</span>`}
+function render(){renderSum();if(S.tab==='auto')renderGroups();if(S.tab==='chk'){renderChk();renderTree()}if(S.tab==='split')spRender();
+ $('zip').disabled=S.busy||(S.tab==='split'?!SP.pages.length:S.tab==='auto'?!S.pages.length:false);$('zip').textContent=S.tab==='split'?'Tải các file đã tách':S.tab==='auto'?'Tải file ZIP hồ sơ':'Tải checklist PDF';
  $('reAI').disabled=!S.pages.length||S.busy;$('sReAI').disabled=!SP.pages.length||S.busy;$('sClear').disabled=!SP.pages.length||S.busy}
 function isXmas(){if(S.theme==='xmas')return true;if(S.theme==='base')return false;const d=new Date(),m=d.getMonth()+1,day=d.getDate();return (m===12&&day>=15)||(m===1&&day<=5)}
 function head(){document.documentElement.classList.toggle('xmas',isXmas());$('unit').textContent=S.unit||'Phòng KHƯT 2';const l=$('logo');l.innerHTML='';if(S.logo){const i=new Image();i.src=S.logo;i.alt='Logo';l.append(i)}else l.textContent=isXmas()?'🎁':'KHƯT 2'}
@@ -764,7 +772,7 @@ $('lt').innerHTML=TYPES.map(([g,ts])=>`<optgroup label="${g}">${ts.map(t=>`<opti
 $('lt').value=ls.get('lastType','TC_BDS');$('cSec').innerHTML=SECS.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
 $('lt').onchange=()=>{ls.set('lastType',type());render()};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
- ['auto','man','chk','split'].forEach(t=>$('t-'+t).hidden=t!==S.tab);render()});
+ ['split','auto','chk'].forEach(t=>$('t-'+t).hidden=t!==S.tab);render()});
 async function run(fn){if(S.busy)return;S.busy=true;render();try{await fn()}catch(e){console.error(e);status('Có lỗi khi xử lý: '+(e&&e.message||e))}finally{S.busy=false;render()}}
 $('fAuto').onchange=e=>{let fs=[...e.target.files];e.target.value='';if(!fs.length)return;run(async()=>{fs=await expandZips(fs);const added=await addFiles(fs,null);render();await classify(added)})};
 $('reAI').onclick=()=>run(async()=>{S.pages.forEach(p=>{p.rot=0});await classify(S.pages.slice())});
@@ -857,13 +865,16 @@ $('res').addEventListener('click',async e=>{const b=e.target.closest('[data-out]
  if(b.dataset.out==='zip')return saveFile(OUT.name,OUT.zip);const f=OUT.files[+b.dataset.out];if(f&&await saveFile(f.name,f.blob)){b.textContent='Đã tải ✓'}});
 $('resAll').onclick=async()=>{for(let i=0;i<OUT.files.length;i++){const f=OUT.files[i];if(!await saveFile(f.name,f.blob))break;const b=document.querySelector(`[data-out="${i}"]`);if(b)b.textContent='Đã tải ✓';await new Promise(r=>setTimeout(r,700))}};
 $('resShare').onclick=async()=>{try{await navigator.share({files:OUT.files.map(f=>new File([f.blob],f.name,{type:'application/pdf'})),title:OUT.name})}catch(e){if(e.name!=='AbortError')toast('Không chia sẻ được trên trình duyệt này')}};
-$('zip').onclick=()=>{if(S.tab==='split')return spZip();run(async()=>{
+/* checklist: chức năng bổ trợ — hỏi người dùng trước khi xuất */
+function askChecklist(){return new Promise(res=>{const d=$('askChk');d.returnValue='';d.showModal();d.addEventListener('close',()=>res(d.returnValue==='yes'),{once:true})})}
+async function checklistPdf(){const cp=await checklistPages(),P=jpdf();for(const pg of cp){P.add('p');P.doc.addImage(await bytesOf(await toBlob(pg,.92)),'JPEG',0,0,210,297,undefined,'FAST')}return P.doc.output('arraybuffer')}
+const chkName=()=>'00_Checklist'+(clean($('cif').value)?'_'+clean($('cif').value):'')+'.pdf';
+$('zip').onclick=()=>{if(S.tab==='split')return spZip();if(S.tab==='chk')return run(async()=>{status('');const z=new JSZip();z.file(chkName(),await checklistPdf());await saveZip(z,chkName().replace(/\.pdf$/,'')+'.zip')});run(async()=>{
+ const wantChk=await askChecklist();
  const zip=new JSZip(),cif=clean($('cif').value),kh=clean($('kh').value),cs=groupCodes();let i=0,big=[];
  for(const c of cs){i++;status(`Đang tạo PDF ${i}/${cs.length}…`,i/(cs.length+1));const ps=pagesOf(c);for(const p of ps)await finalize(p);
   const buf=await buildPdf(ps,c);if(buf.byteLength>LIMIT)big.push(docOf(c)[1]);zip.file(fname(c),buf)}
- const cp=await checklistPages(),P=jpdf();
- for(const pg of cp){P.add('p');P.doc.addImage(await bytesOf(await toBlob(pg,.92)),'JPEG',0,0,210,297,undefined,'FAST')}
- zip.file('00_Checklist'+(cif?'_'+cif:'')+'.pdf',P.doc.output('arraybuffer'));
+ if(wantChk)zip.file(chkName(),await checklistPdf());
  status('Đang nén ZIP…',.98);const name=([cif,kh].filter(Boolean).join('_')||'HoSo')+'.zip';
  if(await saveZip(zip,name))status('Đã tạo file ZIP: '+name+(big.length&&S.lim?` · ${big.join(', ')} vẫn trên 2MB do quá nhiều trang`:''),1)})};
 
@@ -910,7 +921,7 @@ $('sClear').onclick=()=>{spClear();render()};
 async function spRaster(pgs){// chuyển trang thành ảnh JPEG để ép dung lượng ≤ 2MB
  const items=[];for(const pg of pgs){let c=await spRenderPage(pg,2000);c=rotate(c,pg.rot);items.push({canvas:c,w:c.width,h:c.height})}
  return imgsToPdf(await fitJpegs(items,LIMIT),false)}
-function spZip(){run(async()=>{const {PDFDocument,degrees}=PDFLib,src=[];const zip=new JSZip(),gs=spGroups();let i=0;const big=[],ras=[];
+function spZip(){run(async()=>{const wantChk=await askChecklist();const {PDFDocument,degrees}=PDFLib,src=[];const zip=new JSZip(),gs=spGroups();let i=0;const big=[],ras=[];
  for(const [c,pgs] of gs){i++;status(`Đang tách file ${i}/${gs.length}: ${fname(c)}`,i/(gs.length+1),'sst','sprog');
   const out=await PDFDocument.create();
   for(const pg of pgs){if(!src[pg.doc])src[pg.doc]=await PDFDocument.load(SP.docs[pg.doc].buf,{ignoreEncryption:true});
@@ -918,6 +929,7 @@ function spZip(){run(async()=>{const {PDFDocument,degrees}=PDFLib,src=[];const z
   let bytes=await out.save();
   if(S.lim&&bytes.length>LIMIT){status(`${fname(c)} > 2MB, đang nén…`,i/(gs.length+1),'sst','sprog');const r=new Uint8Array(await spRaster(pgs));if(r.length<bytes.length){bytes=r;ras.push(docOf(c)[1])}if(bytes.length>LIMIT)big.push(docOf(c)[1])}
   zip.file(fname(c),bytes)}
+ if(wantChk){status('Đang tạo checklist…',.95,'sst','sprog');zip.file(chkName(),await checklistPdf())}
  const cif=clean($('cif').value),kh=clean($('kh').value),name=([cif,kh].filter(Boolean).join('_')||'HoSo')+'_tach.zip';
  status('Đang nén ZIP…',.98,'sst','sprog');
  if(await saveZip(zip,name))status(`Đã tách ${gs.length} file: ${name}`+(ras.length?` · đã nén: ${ras.join(', ')}`:'')+(big.length?` · vẫn trên 2MB: ${big.join(', ')}`:''),1,'sst','sprog')})}
