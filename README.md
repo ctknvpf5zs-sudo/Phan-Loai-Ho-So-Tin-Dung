@@ -10,7 +10,7 @@ Phòng KHƯT 2 – BIDV Hà Nội
 
 1. **Tự động tách file PDF tổng hợp:** chọn 1 file PDF (hoặc ZIP) gộp nhiều hồ sơ → ứng dụng đọc từng trang và tách thành các file riêng (HĐTD.pdf, CCCD.pdf, Sổ đỏ.pdf…), giữ nguyên chất lượng trang gốc.
 2. **Tự động nhận diện ảnh tổng hợp:** chọn nhiều ảnh chụp / PDF / ZIP hồ sơ khách hàng (ảnh Zalo, không cần đúng thứ tự). Ứng dụng tự tìm mép giấy, cắt nền, nắn phẳng, làm nét (như CamScanner), nhận diện loại hồ sơ, sắp xếp trang và gom thành từng file PDF. Bấm vào ảnh trang bất kỳ để chỉnh góc cắt, xoay, đổi bộ lọc.
-3. **Checklist (bổ trợ):** bảng kiểm tra hồ sơ đủ / thiếu theo loại hình vay; tùy chỉnh danh mục, hồ sơ bắt buộc. Khi tải kết quả, ứng dụng hỏi có in kèm 1 bản checklist không.
+3. **Checklist (bổ trợ):** bảng kiểm tra hồ sơ đủ / thiếu theo một danh mục chung cho mọi loại hình vay; tùy chỉnh danh mục, hồ sơ bắt buộc. Khi tải kết quả, ứng dụng hỏi có in kèm 1 bản checklist không.
 
 Kết quả tải về dạng ZIP, kèm danh sách từng file PDF để tải riêng hoặc chia sẻ qua Zalo, Mail.
 Mỗi file PDF được nén ≤ 2MB (bật/tắt trong Cài đặt).

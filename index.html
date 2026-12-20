@@ -140,17 +140,14 @@ header{position:relative;overflow:hidden}
 <body>
 <header><div class="snow" aria-hidden="true"><i style="left:8%;animation-duration:7s;animation-delay:-1s;font-size:10px">❄</i><i style="left:22%;animation-duration:9s;animation-delay:-4s;font-size:8px">❄</i><i style="left:37%;animation-duration:6s;animation-delay:-2s;font-size:12px">❄</i><i style="left:51%;animation-duration:8s;animation-delay:-6s;font-size:9px">❄</i><i style="left:64%;animation-duration:10s;animation-delay:-3s;font-size:11px">❄</i><i style="left:78%;animation-duration:7s;animation-delay:-5s;font-size:8px">❄</i><i style="left:90%;animation-duration:9s;animation-delay:-0s;font-size:10px">❄</i><i style="left:46%;animation-duration:11s;animation-delay:-8s;font-size:7px">❄</i><i class="st" style="right:18%;top:10px;font-size:14px">★</i><i class="st" style="right:30%;top:58px;font-size:10px;animation-delay:-1s">★</i></div><div class="hd">
   <div class="logo" id="logo"></div>
-  <div><h1 id="unit"></h1><p><span class="xm" style="color:#ffd9d9">Merry Christmas · </span>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 20/12/2026 (3)</span></p></div>
+  <div><h1 id="unit"></h1><p><span class="xm" style="color:#ffd9d9">Merry Christmas · </span>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 20/12/2026 (4)</span></p></div>
   <button class="gear" id="gear" aria-label="Cài đặt">⚙</button>
 </div></header>
 <main>
   <section class="card cust">
     <label class="f" for="kh">Họ và tên khách hàng</label>
     <input type="text" id="kh" autocomplete="off" placeholder="VD: Nguyễn Văn An">
-    <div class="row2">
-      <div><label class="f" for="cif">Số CIF</label><input type="text" id="cif" inputmode="numeric" autocomplete="off" placeholder="VD: 12345678"></div>
-      <div><label class="f" for="lt">Loại hình vay vốn</label><select id="lt"></select></div>
-    </div>
+    <label class="f" for="cif">Số CIF</label><input type="text" id="cif" inputmode="numeric" autocomplete="off" placeholder="VD: 12345678">
     <div class="sum" id="sum"></div>
   </section>
 
@@ -190,7 +187,7 @@ header{position:relative;overflow:hidden}
     <div class="flex" style="margin-top:12px"><button class="btn" id="copyChk">Sao chép checklist</button></div>
     <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;color:var(--teal2)">Tùy chỉnh danh mục hồ sơ (bắt buộc, thêm ảnh, thêm loại hồ sơ)</summary>
     <div id="tree"></div>
-    <h3 style="font-size:16px;margin:18px 0 6px">Thêm hồ sơ vào danh mục của loại hình này</h3>
+    <h3 style="font-size:16px;margin:18px 0 6px">Thêm loại hồ sơ vào danh mục chung</h3>
     <div class="row2">
       <input type="text" id="cName" placeholder="Tên hồ sơ, VD: Giấy phép xây dựng">
       <select id="cSec"></select>
@@ -513,7 +510,7 @@ const DOCS=[
 ['BBGN','BBGNTS','Biên bản giao nhận tài sản','TS',BDS,1],['DKGD','Phiếu ĐKGDĐB','Phiếu đăng ký giao dịch bảo đảm','TS',BDS,1],['PNK','PNKTS','Phiếu nhập kho tài sản','TS',BDS,1],['XNQH','XNQH','Xác nhận quy hoạch','TS',BDS,0],
 ['HDMB','HĐMB','Hợp đồng mua bán','TS',DA,1],['BCXDCP','BCXĐCP','Báo cáo xác định chi phí','TS',DA,0],['HDQL3B','HĐQLTS ba bên','Hợp đồng quản lý tài sản ba bên','TS',DA,1],
 ['TTHTLS','TTHTLS','Thỏa thuận hỗ trợ lãi suất','TS',DA,0],['BLVTC','Biên lai VTC','Các biên lai chuyển tiền vốn tự có','TS',DA,1],['GXNTT','GXNTT','Giấy xác nhận thanh toán','TS',DA,1],
-['BCDX','BCĐX','Báo cáo đề xuất','TD',ALL,1],['CIC','CIC','CIC','TD',ALL,1],['HDTD','HĐTD','Hợp đồng tín dụng','TD',ALL,'M'],['HDHMTC','HĐHMTC','Hợp đồng cấp hạn mức thấu chi','TD',ALL,'TC'],
+['BCDX','BCĐX','Báo cáo đề xuất','TD',ALL,1],['CIC','CIC','CIC','TD',ALL,1],['HDTD','HĐTD','Hợp đồng tín dụng','TD',ALL,'M','HD'],['HDHMTC','HĐHMTC','Hợp đồng cấp hạn mức thấu chi','TD',ALL,'TC','HD'],
 ['XHTD','XHTD','Xếp hạng thông tin khách hàng','TD',ALL,1],['GDNVV','GĐNVV','Giấy đề nghị vay vốn','TD',ALL,1],['BKMD','BKMĐSDV','Bảng kê mục đích sử dụng vốn','TD',TC,1],
 ['BKRV','BKRV','Bảng kê rút vốn','TD',MON,1],['PDGN','PDGN','Phê duyệt giải ngân','TD',MON,1],['HDMBCC','HĐMB công chứng','Hợp đồng mua bán nhà công chứng','TD',MON,0],
 ['HDMSTS','HĐMSTS','Hợp đồng mua sắm tài sản','TD',MON,0],['HDXS','HĐXSN','Hợp đồng xây sửa nhà','TD',MON,0],['BBTLXS','BBTL HĐXSN','Biên bản thanh lý hợp đồng xây sửa nhà','TD',MON,0],
@@ -523,7 +520,7 @@ const DOCS=[
 ['TNKHAC','Thu nhập khác','Các giấy tờ thu nhập khác','TN',ALL,0]];
 const KHAC=['KHAC','Chưa xác định','Hồ sơ khác / chưa xác định','',[],0];
 const CARD=new Set(['CCCD','CC']);
-const GNAME={ID:'cần 1 trong: CCCD / Căn cước / VNeID',HN:'cần 1 trong: ĐKKH / XNTTHN',TN:'cần ít nhất 1 giấy tờ thu nhập'};
+const GNAME={ID:'cần 1 trong: CCCD / Căn cước / VNeID',HN:'cần 1 trong: ĐKKH / XNTTHN',TN:'cần ít nhất 1 giấy tờ thu nhập',HD:'cần 1 trong: HĐTD / HĐHMTC'};
 const LIMIT=2*1024*1024;
 
 /* ---------- trạng thái ---------- */
@@ -534,11 +531,13 @@ const S={pages:[],seq:0,tab:'split',busy:false,
  req:ls.get('req',{}),custom:ls.get('custom',{})};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const type=()=>$('lt').value;
+const type=()=>'CHUNG';// dùng một danh mục chung cho mọi loại hình vay
 function docsAll(){const cu=(S.custom[type()]||[]).map(c=>[c.code,c.short,c.name,c.sec,[type()],1]);return [...DOCS,...cu]}
 function docOf(code){return docsAll().find(d=>d[0]===code)||(code==='KHAC'?KHAC:[code,code,code,'',[],0])}
-function applicable(){const t=type();return docsAll().filter(d=>d[4].includes(t))}
-function isReq(d){const k=type()+':'+d[0];if(k in S.req)return S.req[k];const v=d[5];return v==='M'?type().startsWith('M_'):v==='TC'?type().startsWith('TC_'):!!v}
+function applicable(){return docsAll()}
+function isReq(d){const k=type()+':'+d[0];if(k in S.req)return S.req[k];const v=d[5];if(v==='M'||v==='TC')return true;
+ // mặc định bắt buộc: hồ sơ chung của mọi loại hình; hồ sơ riêng (BĐS, dự án, thấu chi…) để không bắt buộc, tự bật trong Tùy chỉnh
+ return v===1&&(d[4].length===ALL.length||d[4][0]==='CHUNG')}
 const pagesOf=code=>S.pages.filter(p=>p.code===code).sort((a,b)=>a.pos-b.pos);
 const cnt=code=>pagesOf(code).length+(typeof SP!=='undefined'?SP.pages.filter(p=>p.code===code).length:0);
 function nextPos(code){return Math.max(0,...S.pages.filter(p=>p.code===code).map(p=>p.pos))+1}
@@ -714,15 +713,16 @@ function renderTree(){const g=groupsOK(),ap=applicable();$('tree').innerHTML=SEC
   <div class="flex" style="justify-content:flex-end"><label class="tg"><input type="checkbox" data-act="req"${isReq(d)?' checked':''}> Bắt buộc</label><span class="btn add">+ Ảnh<input type="file" multiple accept="image/*,application/pdf" data-act="addm" aria-label="Thêm ảnh ${esc(d[2])}"></span>${cu?'<button class="btn" data-act="cdel" aria-label="Xóa mục">✕</button>':''}</div>
   ${n?strip(d[0]):''}</div>`}).join('')}</div>`}).join('')}
 function checklistRows(){const g=groupsOK(),ap=applicable(),rows=[];let stt=0;
- for(const [s,sn] of SECS){const ds=ap.filter(d=>d[3]===s);if(!ds.length)continue;rows.push({sec:sn});for(const d of ds){const[k,t]=statusOf(d,g);rows.push({stt:++stt,name:d[2],req:isReq(d),n:cnt(d[0]),k,t})}}
+ for(const [s,sn] of SECS){const ds=ap.filter(d=>d[3]===s);if(!ds.length)continue;rows.push({sec:sn});for(const d of ds){const[k,t]=statusOf(d,g);rows.push({stt:++stt,g:d[6],name:d[2],req:isReq(d),n:cnt(d[0]),k,t})}}
  const apc=new Set(ap.map(d=>d[0])),extra=allCodes().filter(c=>!apc.has(c));
  if(extra.length){rows.push({sec:'Hồ sơ ngoài danh mục'});for(const c of extra)rows.push({stt:++stt,name:docOf(c)[2],req:false,n:cnt(c),k:'ok',t:'Có'})}
  return rows}
-function renderChk(){const rows=checklistRows(),miss=rows.filter(r=>r.k==='miss');
- $('chk').innerHTML=`<p style="margin:0 0 10px"><b>${miss.length?`Còn thiếu ${miss.length} hồ sơ bắt buộc`:'Đã đủ hồ sơ bắt buộc'}</b><br><span style="color:var(--mute);font-size:14px">${esc(TNAME[type()])}</span></p>
+const missN=rows=>new Set(rows.filter(r=>r.k==='miss').map(r=>r.g||r.name)).size;// nhóm thay thế (CCCD/CC/VNeID…) chỉ tính 1
+function renderChk(){const rows=checklistRows(),miss={length:missN(rows)};
+ $('chk').innerHTML=`<p style="margin:0 0 10px"><b>${miss.length?`Còn thiếu ${miss.length} hồ sơ bắt buộc`:'Đã đủ hồ sơ bắt buộc'}</b><br><span style="color:var(--mute);font-size:14px">Danh mục hồ sơ chung</span></p>
  <table><thead><tr><th>STT</th><th>Hồ sơ</th><th>Bắt buộc</th><th class="r">Số trang</th><th>Tình trạng</th></tr></thead><tbody>${rows.map(r=>r.sec?`<tr class="sh"><td colspan="5">${esc(r.sec)}</td></tr>`:
  `<tr><td>${r.stt}</td><td>${esc(r.name)}</td><td class="c">${r.req?'✓':''}</td><td class="r">${r.n||''}</td><td><span class="pill p-${r.k}">${r.t}</span></td></tr>`).join('')}</tbody></table>`}
-function renderSum(){const rows=checklistRows(),miss=rows.filter(r=>r.k==='miss').length,files=allCodes().length;
+function renderSum(){const rows=checklistRows(),miss=missN(rows),files=allCodes().length;
  $('sum').innerHTML=`<span class="chip">${S.pages.length+SP.pages.length} trang</span><span class="chip">${files} file PDF</span><span class="chip ${miss?'bad':'good'}">${miss?'Thiếu '+miss+' hồ sơ bắt buộc':'Đủ hồ sơ bắt buộc'}</span>`}
 function render(){renderSum();if(S.tab==='auto')renderGroups();if(S.tab==='chk'){renderChk();renderTree()}if(S.tab==='split')spRender();
  $('zip').disabled=S.busy||(S.tab==='split'?!SP.pages.length:S.tab==='auto'?!S.pages.length:false);$('zip').textContent=S.tab==='split'?'Tải các file đã tách':S.tab==='auto'?'Tải file ZIP hồ sơ':'Tải checklist PDF';
@@ -768,9 +768,7 @@ $('edOk').onclick=()=>{const e=E,p=e.p;closeEd();run(async()=>{const qChanged=JS
  if(qChanged){p.quad=isFull(e.quad,p)?null:e.quad;p.warn=false;await makeBase(p)}p.rot=e.rot;p.filter=e.filter===autoMode(p)?null:e.filter;await finalize(p);status('Đã cập nhật trang.',1)})};
 
 /* ---------- sự kiện ---------- */
-$('lt').innerHTML=TYPES.map(([g,ts])=>`<optgroup label="${g}">${ts.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</optgroup>`).join('');
-$('lt').value=ls.get('lastType','TC_BDS');$('cSec').innerHTML=SECS.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
-$('lt').onchange=()=>{ls.set('lastType',type());render()};
+$('cSec').innerHTML=SECS.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
  ['split','auto','chk'].forEach(t=>$('t-'+t).hidden=t!==S.tab);render()});
 async function run(fn){if(S.busy)return;S.busy=true;render();try{await fn()}catch(e){console.error(e);status('Có lỗi khi xử lý: '+(e&&e.message||e))}finally{S.busy=false;render()}}
@@ -799,7 +797,7 @@ $('sOk').onclick=()=>{S.unit=$('sUnit').value.trim()||'Phòng KHƯT 2';S.cifName
  $('dlg').close();head();const f=$('sFlt').value;if(f!==S.flt){S.flt=f;ls.set('flt',f);run(async()=>{let i=0;for(const p of S.pages){status(`Đang áp bộ lọc ${++i}/${S.pages.length}…`,i/S.pages.length);await finalize(p)}})}};
 $('sLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const c=(await fileToCanvases(f))[0].c;S.logo=scaled(c,256).toDataURL('image/png');ls.set('logo',S.logo);head()};
 $('sLogoX').onclick=()=>{S.logo=null;ls.set('logo',null);head()};
-$('sReset').onclick=()=>{const t=type();Object.keys(S.req).forEach(k=>{if(k.startsWith(t+':'))delete S.req[k]});ls.set('req',S.req);render();toast('Đã khôi phục mặc định cho loại hình này')};
+$('sReset').onclick=()=>{const t=type();Object.keys(S.req).forEach(k=>{if(k.startsWith(t+':'))delete S.req[k]});ls.set('req',S.req);render();toast('Đã khôi phục hồ sơ bắt buộc mặc định')};
 
 /* ---------- nén ảnh để file ≤ 2MB ---------- */
 // items: [{blob|canvas, w, h}] → [{bytes,w,h}]
@@ -816,15 +814,15 @@ async function fitJpegs(items,limit){
 const bytesOf=async b=>new Uint8Array(await b.arrayBuffer());
 
 /* ---------- xuất ZIP hồ sơ ---------- */
-function checklistText(){const rows=checklistRows();return [S.unit,'BẢNG KIỂM TRA HỒ SƠ','Khách hàng: '+$('kh').value,'CIF: '+$('cif').value,'Loại hình: '+TNAME[type()],'',
+function checklistText(){const rows=checklistRows();return [S.unit,'BẢNG KIỂM TRA HỒ SƠ','Khách hàng: '+$('kh').value,'CIF: '+$('cif').value,'',
  ...rows.map(r=>r.sec?'\n'+r.sec:`${r.stt}. ${r.name}${r.req?' (bắt buộc)':''}: ${r.t}${r.n?' – '+r.n+' trang':''}`)].join('\n')}
 async function checklistPages(){try{await document.fonts.load('600 24px "Be Vietnam Pro"')}catch(e){}
  const W=1240,H=1754,M=80,F='"Be Vietnam Pro",sans-serif',rows=checklistRows(),out=[];let c,x,y;
  const page=()=>{c=mk(W,H);x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#00675f';x.fillRect(0,0,W,14);y=M;out.push(c)};
  const txt=(t,X,Y,font,col='#10211f',maxW)=>{x.font=font;x.fillStyle=col;let s=String(t);if(maxW)while(x.measureText(s).width>maxW&&s.length>2)s=s.slice(0,-2)+'…';x.fillText(s,X,Y)};
  page();txt(S.unit,M,y+10,`600 26px ${F}`,'#00675f');y+=70;txt('BẢNG KIỂM TRA HỒ SƠ TÍN DỤNG',M,y,`700 40px ${F}`);y+=56;
- const miss=rows.filter(r=>r.k==='miss').length;
- [['Khách hàng',$('kh').value||'—'],['Số CIF',$('cif').value||'—'],['Loại hình',TNAME[type()]],['Ngày lập',new Date().toLocaleDateString('vi-VN')],['Kết luận',miss?`Còn thiếu ${miss} hồ sơ bắt buộc`:'Đủ hồ sơ bắt buộc']]
+ const miss=missN(rows);
+ [['Khách hàng',$('kh').value||'—'],['Số CIF',$('cif').value||'—'],['Danh mục','Danh mục hồ sơ chung'],['Ngày lập',new Date().toLocaleDateString('vi-VN')],['Kết luận',miss?`Còn thiếu ${miss} hồ sơ bắt buộc`:'Đủ hồ sơ bắt buộc']]
   .forEach(([k,v],i)=>{txt(k+':',M,y,`500 24px ${F}`,'#5a6e6b');txt(v,M+180,y,`${i===4?700:500} 24px ${F}`,i===4?(miss?'#c0362c':'#1d7a3a'):'#10211f',W-2*M-180);y+=38});
  y+=20;const cols=[M,M+70,M+700,M+850,M+960];
  const hdr=()=>{x.fillStyle='#e3f1ef';x.fillRect(M-10,y-30,W-2*M+20,44);['STT','Hồ sơ','Bắt buộc','Số trang','Tình trạng'].forEach((h,i)=>txt(h,cols[i],y,`600 21px ${F}`,'#00675f'));y+=46};hdr();
