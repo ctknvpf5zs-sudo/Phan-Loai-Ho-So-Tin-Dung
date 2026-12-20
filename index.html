@@ -119,14 +119,27 @@ dialog.ed[open]{display:flex;flex-direction:column}
 .files{margin:8px 0 0;padding:0;list-style:none}
 .files li{display:flex;gap:8px;align-items:baseline;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .files li small{color:var(--mute);font-size:13px;text-align:right}
+/* giao diện Noel – Đỏ Noel */
+:root.xmas{--bg:light-dark(#fbf4ea,#1a0f10);--card:light-dark(#fff,#24161a);--ink:light-dark(#2a1214,#f3e6e6);--mute:light-dark(#7a5a5c,#b99a9c);--line:light-dark(#ecd9cf,#4a2a2e);--teal:#9e1b24;--teal2:light-dark(#b3202a,#ff8a8f);--yel:#f2b705;--soft:light-dark(#fdeaea,#3a1c20)}
+header{position:relative;overflow:hidden}
+.snow{position:absolute;inset:0;pointer-events:none;display:none}
+.xmas .snow{display:block}
+.snow i{position:absolute;top:-12px;color:#fff;opacity:.7;font-style:normal;animation:fall linear infinite}
+.snow i.st{color:#f6d36b;opacity:.95;animation:tw 2.4s ease-in-out infinite;top:auto}
+@keyframes fall{to{transform:translateY(120px) rotate(180deg)}}
+@keyframes tw{50%{opacity:.35}}
+.xmas header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#fff 0 12px,#d42a35 12px 24px)}
+.xm{display:none}.xmas .xm{display:inline}
+.xmas .drop{border-color:#c9454e}
+@media(prefers-reduced-motion:reduce){.snow i{animation:none;top:auto}}
 @media(max-width:600px){table{font-size:13px}.row2{grid-template-columns:1fr}.hd h1{font-size:18px}.tabs button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 </style>
 </head>
 <body>
-<header><div class="hd">
+<header><div class="snow" aria-hidden="true"><i style="left:8%;animation-duration:7s;animation-delay:-1s;font-size:10px">❄</i><i style="left:22%;animation-duration:9s;animation-delay:-4s;font-size:8px">❄</i><i style="left:37%;animation-duration:6s;animation-delay:-2s;font-size:12px">❄</i><i style="left:51%;animation-duration:8s;animation-delay:-6s;font-size:9px">❄</i><i style="left:64%;animation-duration:10s;animation-delay:-3s;font-size:11px">❄</i><i style="left:78%;animation-duration:7s;animation-delay:-5s;font-size:8px">❄</i><i style="left:90%;animation-duration:9s;animation-delay:-0s;font-size:10px">❄</i><i style="left:46%;animation-duration:11s;animation-delay:-8s;font-size:7px">❄</i><i class="st" style="right:18%;top:10px;font-size:14px">★</i><i class="st" style="right:30%;top:58px;font-size:10px;animation-delay:-1s">★</i></div><div class="hd">
   <div class="logo" id="logo"></div>
-  <div><h1 id="unit"></h1><p>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 19/12/2026 (2)</span></p></div>
+  <div><h1 id="unit"></h1><p><span class="xm" style="color:#ffd9d9">Merry Christmas · </span>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 20/12/2026</span></p></div>
   <button class="gear" id="gear" aria-label="Cài đặt">⚙</button>
 </div></header>
 <main>
@@ -202,6 +215,8 @@ dialog.ed[open]{display:flex;flex-direction:column}
   <div class="flex"><span class="btn add">Chọn logo<input type="file" id="sLogo" accept="image/*"></span><button class="btn" id="sLogoX">Bỏ logo</button></div>
   <label class="f" for="sFlt">Bộ lọc mặc định cho giấy tờ chụp</label>
   <select id="sFlt"><option value="magic">Tăng cường (nền trắng, giữ dấu đỏ)</option><option value="bw">Đen trắng sắc nét</option><option value="gray">Thang xám</option><option value="none">Ảnh gốc (chỉ cắt, nắn phẳng)</option></select>
+  <label class="f" for="sTheme">Giao diện</label>
+  <select id="sTheme"><option value="auto">Tự động: Đỏ Noel từ 15/12 đến 5/1</option><option value="xmas">Luôn dùng Đỏ Noel</option><option value="base">Mặc định (xanh)</option></select>
   <label class="tg" style="margin-top:14px"><input type="checkbox" id="sCif"> Thêm số CIF vào tên từng file PDF</label>
   <label class="tg" style="margin-top:10px"><input type="checkbox" id="sLim"> Nén mỗi file PDF ≤ 2MB</label>
   <div class="flex" style="margin-top:14px"><button class="btn" id="sReset">Khôi phục hồ sơ bắt buộc mặc định</button></div>
@@ -503,7 +518,7 @@ const LIMIT=2*1024*1024;
 const ls={get(k,d){try{const v=localStorage.getItem('hs_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hs_'+k,JSON.stringify(v))}catch(e){}}};
 const S={pages:[],seq:0,tab:'auto',busy:false,
  unit:ls.get('unit','Phòng KHƯT 2'),logo:ls.get('logo',null),cifName:ls.get('cifName',false),
- flt:ls.get('flt',ls.get('enh',true)?'magic':'none'),lim:ls.get('lim',true),
+ theme:ls.get('theme','auto'),flt:ls.get('flt',ls.get('enh',true)?'magic':'none'),lim:ls.get('lim',true),
  req:ls.get('req',{}),custom:ls.get('custom',{})};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -687,7 +702,8 @@ function renderSum(){const rows=checklistRows(),miss=rows.filter(r=>r.k==='miss'
 function render(){renderSum();if(S.tab==='auto')renderGroups();if(S.tab==='man')renderTree();if(S.tab==='chk')renderChk();if(S.tab==='split')spRender();
  $('zip').disabled=S.busy||(S.tab==='split'?!SP.pages.length:!S.pages.length);$('zip').textContent=S.tab==='split'?'Tải ZIP các file đã tách':'Tải file ZIP hồ sơ';
  $('reAI').disabled=!S.pages.length||S.busy;$('sReAI').disabled=!SP.pages.length||S.busy;$('sClear').disabled=!SP.pages.length||S.busy}
-function head(){$('unit').textContent=S.unit||'Phòng KHƯT 2';const l=$('logo');l.innerHTML='';if(S.logo){const i=new Image();i.src=S.logo;i.alt='Logo';l.append(i)}else l.textContent='KHƯT 2'}
+function isXmas(){if(S.theme==='xmas')return true;if(S.theme==='base')return false;const d=new Date(),m=d.getMonth()+1,day=d.getDate();return (m===12&&day>=15)||(m===1&&day<=5)}
+function head(){document.documentElement.classList.toggle('xmas',isXmas());$('unit').textContent=S.unit||'Phòng KHƯT 2';const l=$('logo');l.innerHTML='';if(S.logo){const i=new Image();i.src=S.logo;i.alt='Logo';l.append(i)}else l.textContent=isXmas()?'🎁':'KHƯT 2'}
 
 /* ---------- trình chỉnh trang (giống CamScanner) ---------- */
 let E=null;const FN={magic:'Tăng cường',bw:'Đen trắng',gray:'Xám',color:'Màu',none:'Gốc'};
@@ -753,8 +769,8 @@ $('cAdd').onclick=()=>{const n=$('cName').value.trim();if(!n)return toast('Nhậ
 $('copyChk').onclick=async()=>{const t=checklistText();try{await navigator.clipboard.writeText(t);toast('Đã sao chép checklist')}catch(e){toast('Không sao chép được trên trình duyệt này')}};
 $('newKH').onclick=()=>{if((S.pages.length||SP.pages.length)&&!$('newKH').dataset.c){$('newKH').dataset.c=1;$('newKH').textContent='Bấm lần nữa để xóa';setTimeout(()=>{delete $('newKH').dataset.c;$('newKH').textContent='KH mới'},3000);return}
  S.pages.forEach(p=>URL.revokeObjectURL(p.thumb));S.pages=[];spClear();$('kh').value='';$('cif').value='';delete $('newKH').dataset.c;$('newKH').textContent='KH mới';status('');render()};
-$('gear').onclick=()=>{$('sUnit').value=S.unit;$('sCif').checked=S.cifName;$('sFlt').value=S.flt;$('sLim').checked=S.lim;$('dlg').showModal()};
-$('sOk').onclick=()=>{S.unit=$('sUnit').value.trim()||'Phòng KHƯT 2';S.cifName=$('sCif').checked;S.lim=$('sLim').checked;ls.set('unit',S.unit);ls.set('cifName',S.cifName);ls.set('lim',S.lim);
+$('gear').onclick=()=>{$('sUnit').value=S.unit;$('sCif').checked=S.cifName;$('sFlt').value=S.flt;$('sLim').checked=S.lim;$('sTheme').value=S.theme;$('dlg').showModal()};
+$('sOk').onclick=()=>{S.unit=$('sUnit').value.trim()||'Phòng KHƯT 2';S.cifName=$('sCif').checked;S.lim=$('sLim').checked;S.theme=$('sTheme').value;ls.set('theme',S.theme);ls.set('unit',S.unit);ls.set('cifName',S.cifName);ls.set('lim',S.lim);
  $('dlg').close();head();const f=$('sFlt').value;if(f!==S.flt){S.flt=f;ls.set('flt',f);run(async()=>{let i=0;for(const p of S.pages){status(`Đang áp bộ lọc ${++i}/${S.pages.length}…`,i/S.pages.length);await finalize(p)}})}};
 $('sLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const c=(await fileToCanvases(f))[0].c;S.logo=scaled(c,256).toDataURL('image/png');ls.set('logo',S.logo);head()};
 $('sLogoX').onclick=()=>{S.logo=null;ls.set('logo',null);head()};
