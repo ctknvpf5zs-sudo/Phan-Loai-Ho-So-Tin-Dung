@@ -140,7 +140,7 @@ header{position:relative;overflow:hidden}
 <body>
 <header><div class="snow" aria-hidden="true"><i style="left:8%;animation-duration:7s;animation-delay:-1s;font-size:10px">❄</i><i style="left:22%;animation-duration:9s;animation-delay:-4s;font-size:8px">❄</i><i style="left:37%;animation-duration:6s;animation-delay:-2s;font-size:12px">❄</i><i style="left:51%;animation-duration:8s;animation-delay:-6s;font-size:9px">❄</i><i style="left:64%;animation-duration:10s;animation-delay:-3s;font-size:11px">❄</i><i style="left:78%;animation-duration:7s;animation-delay:-5s;font-size:8px">❄</i><i style="left:90%;animation-duration:9s;animation-delay:-0s;font-size:10px">❄</i><i style="left:46%;animation-duration:11s;animation-delay:-8s;font-size:7px">❄</i><i class="st" style="right:18%;top:10px;font-size:14px">★</i><i class="st" style="right:30%;top:58px;font-size:10px;animation-delay:-1s">★</i></div><div class="hd">
   <div class="logo" id="logo"></div>
-  <div><h1 id="unit"></h1><p><span class="xm" style="color:#ffd9d9">Merry Christmas · </span>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 20/12/2026 (4)</span></p></div>
+  <div><h1 id="unit"></h1><p><span class="xm" style="color:#ffd9d9">Merry Christmas · </span>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 21/12/2026</span></p></div>
   <button class="gear" id="gear" aria-label="Cài đặt">⚙</button>
 </div></header>
 <main>
@@ -600,17 +600,22 @@ Quy tắc:
 - Mặt sau thẻ (vân tay, đặc điểm nhận dạng, mã MRZ) gán cùng mã với mặt trước, mat="sau".
 - Trang tiếp theo không có tiêu đề: gán cùng mã với tài liệu mà nó là phần tiếp (dựa vào nội dung, mẫu trình bày, số trang, điều khoản).
 - Hợp đồng tín dụng thấu chi / cấp hạn mức thấu chi dùng HDHMTC; hợp đồng cho vay từng lần dùng HDTD.
-- trang: số trang in trên tài liệu nếu thấy (VD "Trang 2/5" → 2); nếu không có số, ước lượng thứ tự trang trong tài liệu (1,2,3…) theo nội dung; null nếu không rõ.
+- QUAN TRỌNG – SỐ TRANG: trước hết hãy đọc số trang in ở CHÂN TRANG (cuối trang), nếu không có thì ở đầu trang: dạng "Trang 2/5", "Trang 2 trên 5", "2/5", "Page 2 of 5", "- 2 -" hoặc một con số đứng riêng ở giữa/góc chân trang.
+  trang_in: số trang in đó (VD "Trang 2/5" → 2); null nếu trang không in số. tong: tổng số trang in (VD "Trang 2/5" → 5); null nếu không có.
+  Trang có số trang lớn hơn 1 KHÔNG BAO GIỜ là trang đầu của một tài liệu mới: gán cùng mã với tài liệu chứa trang 1 tương ứng (cùng tổng số trang, cùng mẫu trình bày).
+- dau: true nếu đây là trang đầu tiên của một tài liệu (có tiêu đề/tên văn bản hoặc trang_in = 1), ngược lại false.
+- trang: thứ tự trang trong tài liệu — dùng trang_in nếu có; nếu không có, ước lượng (1,2,3…) theo nội dung; null nếu không rõ.
 - xoay: số độ cần xoay theo chiều kim đồng hồ để chữ đứng thẳng (0, 90, 180 hoặc 270).
 - ho_ten: chỉ điền ở mặt trước giấy tờ tùy thân, ghi họ tên in trên đó; còn lại null.
 Chỉ trả về một mảng JSON, mỗi ảnh một phần tử, ví dụ:
-[{"anh":1,"ma":"HDTD","trang":1,"mat":null,"xoay":0,"ho_ten":null}]`}
+[{"anh":1,"ma":"HDTD","trang":1,"trang_in":1,"tong":5,"dau":true,"mat":null,"xoay":0,"ho_ten":null}]`}
 const ERRS={not_granted:'Bạn chưa cho phép trang dùng Claude.',rate_limited:'Đã chạm giới hạn sử dụng, thử lại sau ít phút.',invalid_json:'Kết quả nhận diện không đọc được, bấm "Nhận diện lại".'};
 let sampleNS;async function getSample(){if(sampleNS!==undefined)return sampleNS;try{sampleNS=window.claude?await window.claude.use('sample'):null}catch(e){sampleNS=null}return sampleNS}
 async function batchMax(cl){const lim=await cl.limits().catch(()=>null);return Math.min(8,lim?.images?.maxCount||0)}
 async function classifyOCR(list){try{const rs=await ocrClassify(list.map(p=>({get:async()=>scaled(await blobCanvas(p.final),1800)})),false,(t,f)=>status(t,f==null?null:.4+.6*f));
-  rs.forEach((r,i)=>{list[i].code=r.code;list[i].pageNo=r.page??null;list[i].pos=nextPos(r.code)});reorder(new Set(list.map(p=>p.code)));
-  status(`Đã đọc chữ và phân loại ${list.length} trang. Kiểm tra lại loại hồ sơ, trang nào sai thì chọn lại.`,1)}
+  rs.forEach((r,i)=>{const p=list[i];p.code=r.code;p.pn=r.pn;p.weak=!!r.weak;p.pageNo=r.pn?r.pn.x:null});
+  const warn=attachByPN(list);list.forEach(p=>p.pos=nextPos(p.code));reorder(new Set(list.map(p=>p.code)));
+  status(`Đã đọc chữ và phân loại ${list.length} trang.`+(warn.length?' ⚠ '+warn.join('; ')+'.':'')+' Kiểm tra lại loại hồ sơ, trang nào sai thì chọn lại.',1)}
  catch(e){status('Không tải được bộ đọc chữ. Hãy chọn loại hồ sơ cho từng ảnh bên dưới.')}}
 async function classify(list){if(!list.length)return;const cl=await getSample();
  if(!cl)return classifyOCR(list);
@@ -621,14 +626,43 @@ async function classify(list){if(!list.length)return;const cl=await getSample();
   let res;try{res=await cl.json(prompt(batch.length),{images:imgs})}catch(e){status((ERRS[e.code]||'Nhận diện bị gián đoạn, bấm "Nhận diện lại".')+' Bạn vẫn có thể chọn loại hồ sơ thủ công.');return}
   const arr=Array.isArray(res)?res:(res&&Array.isArray(res.ket_qua)?res.ket_qua:[]);
   for(const r of arr){const p=batch[(+r.anh||0)-1];if(!p)continue;const code=String(r.ma||'').toUpperCase();p.code=valid.has(code)?code:'KHAC';
-   p.pageNo=r.trang==null||!isFinite(+r.trang)?null:+r.trang;p.side=r.mat==='truoc'||r.mat==='sau'?r.mat:null;const xo=+r.xoay;if([90,180,270].includes(xo))p.rot=(p.rot+xo)%360;
+   p.pn=num(r.trang_in)?{x:num(r.trang_in),y:num(r.tong)}:null;p.weak=false;p.pageNo=p.pn?p.pn.x:num(r.trang);p.side=r.mat==='truoc'||r.mat==='sau'?r.mat:null;const xo=+r.xoay;if([90,180,270].includes(xo))p.rot=(p.rot+xo)%360;
    if(r.ho_ten&&!$('kh').value.trim())$('kh').value=String(r.ho_ten).slice(0,80)}
   for(const p of batch)await finalize(p)}
- reorder(new Set(list.map(p=>p.code)));status(`Đã nhận diện ${list.length} trang. Bấm vào ảnh để xem to, chỉnh góc cắt hoặc bộ lọc.`,1)}
+ const warn=attachByPN(list);reorder(new Set(list.map(p=>p.code)));
+ status(`Đã nhận diện ${list.length} trang.`+(warn.length?' ⚠ '+warn.join('; ')+'.':'')+' Bấm vào ảnh để xem to, chỉnh góc cắt hoặc bộ lọc.',1)}
 function reorder(codes){for(const code of codes){const ps=S.pages.filter(p=>p.code===code).sort((a,b)=>a.idx-b.idx);let prev=0;
  const keyed=ps.map(p=>{let k;if(CARD.has(code)&&p.side)k=p.side==='truoc'?0:1;else if(p.pageNo!=null)k=p.pageNo;else k=prev+.01;prev=k;return [k,p]});
  keyed.sort((a,b)=>a[0]-b[0]||a[1].idx-b[1].idx).forEach(([,p],i)=>p.pos=i+1)}}
 
+/* ---------- số trang in trên tài liệu: ưu tiên để ghép đúng số lượng trang ---------- */
+const num=v=>{v=+v;return Number.isFinite(v)&&v>0&&v<500?Math.round(v):null};
+function parsePN(text,footer){if(!text)return null;const t=deacc(text).toLowerCase().replace(/[|]/g,'/');let m;
+ if((m=t.match(/trang\s*(?:so\s*)?(\d{1,3})\s*(?:\/|tren|of)\s*(\d{1,3})/))||(m=t.match(/page\s*(\d{1,3})\s*(?:\/|of)\s*(\d{1,3})/)))return pn(m[1],m[2]);
+ if(footer){
+  const lines=t.split('\n').map(l=>l.trim()).filter(Boolean);
+  for(const l of lines.reverse()){
+   if((m=l.match(/^[-–—(\[]?\s*(\d{1,3})\s*\/\s*(\d{1,3})\s*[-–—)\]]?$/))||(m=l.match(/(?:^|\s)(\d{1,3})\s*\/\s*(\d{1,3})\s*$/)))return pn(m[1],m[2]);
+   if((m=l.match(/^[-–—(\[]?\s*(\d{1,3})\s*[-–—)\]]?$/)))return pn(m[1],null);}}
+ if((m=t.match(/trang\s*(?:so\s*)?(\d{1,3})\b/)))return pn(m[1],null);
+ return null}
+function pn(x,y){x=num(x);y=num(y);if(!x||(y&&x>y))return null;return {x,y}}
+/* Ghép các trang LIÊN TIẾP (file gộp) thành tài liệu: trang 1 mở tài liệu mới, trang 2..n đi theo trang 1;
+   trang không số nhưng tài liệu trước còn thiếu trang → nối tiếp. Trả về cảnh báo thiếu/thừa trang. */
+function seqGroup(items){let cur=null;const docs=[];
+ for(const it of items){const x=it.x||null,y=it.y||null;
+  const cont=cur&&(x?(x>1&&(x===cur.last+1||(y&&y===cur.y))):(!it.strong&&(cur.y?cur.n<cur.y:!it.code||it.code===cur.code||it.code==='KHAC')));
+  if(cont){it.code=cur.code;cur.n++;cur.last=x||cur.last+1;cur.pages.push(it);continue}
+  cur={code:it.code&&it.code!=='KHAC'?it.code:(it.code||'KHAC'),y,n:1,last:x||1,pages:[it]};docs.push(cur);it.code=cur.code}
+ const warn=[];for(const d of docs)if(d.y&&d.n!==d.y)warn.push(`${docOf(d.code)[1]}: có ${d.n}/${d.y} trang`);
+ return warn}
+/* Ảnh rời (không theo thứ tự): trang số >1 chưa rõ loại → gán vào tài liệu có trang 1 cùng tổng số trang */
+function attachByPN(list){const firsts=list.filter(p=>p.pn&&p.pn.x===1&&p.code!=='KHAC');
+ for(const p of list){if(!p.pn||p.pn.x===1||(p.code!=='KHAC'&&!p.weak))continue;
+  const f=firsts.find(q=>q.pn.y&&q.pn.y===p.pn.y)||(firsts.length===1?firsts[0]:null);if(f)p.code=f.code}
+ const warn=[];const by={};for(const p of list){if(!p.pn||!p.pn.y)continue;const k=p.code+'|'+p.pn.y;(by[k]=by[k]||new Set()).add(p.pn.x)}
+ for(const k in by){const [c,y]=k.split('|');const s=by[k];const miss=[];for(let i=1;i<=+y;i++)if(!s.has(i))miss.push(i);if(miss.length)warn.push(`${docOf(c)[1]}: thiếu trang ${miss.join(', ')}/${y}`)}
+ return warn}
 /* ---------- nhận diện dự phòng bằng đọc chữ trên máy (khi không có Claude, VD bản GitHub) ---------- */
 const OCRKW=[
 ['CCCD',['can cuoc cong dan','citizen identity card','can cuoc','identity card'],['so dinh danh ca nhan','personal identification number','ho chu dem va ten','ho va ten','full name','ngay sinh','date of birth','gioi tinh','quoc tich','nationality','que quan','noi thuong tru','noi cu tru','place of residence','dac diem nhan dang','idvnm','co gia tri den','date of expiry','cuc truong','noi dang ky khai sinh']],
@@ -683,15 +717,22 @@ function ocrPick(text){const n=normT(text),lines=(text||'').split('\n').filter(l
   for(const k of strong){if(hasK(top,k))sc=Math.max(sc,10+k.length/10);else if(hasK(n,k))sc=Math.max(sc,3+k.length/20)}
   for(const k of weak)if(hasK(n,k))sc+=1;
   if(!best||sc>best.sc)best={code,sc}}
- if(!best||best.sc<5)return {code:null};
+ if(!best||best.sc<5)return {code:null,strong:false};
  let code=best.code;if(code==='CCCD'&&!hasK(n,'can cuoc cong dan')&&hasK(n,'can cuoc'))code='CC';
- const m=deacc(text).toLowerCase().match(/trang\s*(\d{1,3})\s*(?:\/|tren)\s*(\d{1,3})/)||deacc(text).toLowerCase().match(/trang\s*(\d{1,3})\b/);
- return {code,page:m?+m[1]:null}}
+  return {code,strong:best.sc>=10,weak:best.sc<10}}
 // items: [{get: async()=>canvas}] ; seq: trang liên tiếp (file gộp) → trang không nhận ra gán theo trang trước
-async function ocrClassify(items,seq,onSt){const w=await ocrWorker(onSt);const out=[];let prev=null;
+function band(c,y0,y1){const h=Math.round(c.height*(y1-y0)),o=mk(c.width*2,h*2),x=o.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,c.height*y0,c.width,h,0,0,o.width,o.height);return o}
+async function ocrClassify(items,seq,onSt){const w=await ocrWorker(onSt);const out=[];
  for(let i=0;i<items.length;i++){onSt&&onSt(`Đang đọc chữ trang ${i+1}/${items.length}…`,i/items.length);
-  let r={code:null};try{const c=await items[i].get();const {data}=await w.recognize(c);r=ocrPick(data.text)}catch(e){console.warn(e)}
-  if(!r.code)r.code=seq&&prev?prev:'KHAC';prev=r.code;out.push(r)}
+  let r={code:null,strong:false,pn:null};
+  try{const c=await items[i].get();const {data}=await w.recognize(c);r=ocrPick(data.text);
+   // số trang: chân trang trước, rồi đầu trang, rồi toàn trang
+   let p=parsePN((await w.recognize(band(c,.86,1))).data.text,true);
+   if(!p)p=parsePN((await w.recognize(band(c,0,.09))).data.text,true);
+   if(!p)p=parsePN(data.text,false);r.pn=p}catch(e){console.warn(e)}
+  out.push(r)}
+ if(seq){const its=out.map(r=>({code:r.code,strong:r.strong,x:r.pn&&r.pn.x,y:r.pn&&r.pn.y}));const warn=seqGroup(its);its.forEach((it,i)=>out[i].code=it.code);out.warn=warn}
+ else out.forEach(r=>{if(!r.code)r.code='KHAC'});
  return out}
 /* ---------- giao diện ---------- */
 let stT;function status(t,f,id='st',pid='prog'){$(id).textContent=t||'';const pr=$(pid);if(f==null){pr.style.display='none';return}pr.style.display='block';pr.firstElementChild.style.width=Math.round(f*100)+'%';if(f>=1){clearTimeout(stT);stT=setTimeout(()=>pr.style.display='none',1200)}}
@@ -887,7 +928,8 @@ async function spAdd(files){for(const f of files){const buf=new Uint8Array(await
   for(let n=1;n<=pdf.numPages;n++){status(`Đang đọc ${f.name}: trang ${n}/${pdf.numPages}`,n/pdf.numPages*.3,'sst','sprog');
    const pg={id:++SP.seq,doc:di,n,code:'KHAC',rot:0};pg.thumb=URL.createObjectURL(await toBlob(await spRenderPage(pg,420),.8));SP.pages.push(pg)}}}
 async function spOCR(list){try{const rs=await ocrClassify(list.map(pg=>({get:()=>spRenderPage(pg,1800)})),true,(t,f)=>{status(t,f==null?null:.3+.7*f,'sst','sprog')});
-  rs.forEach((r,i)=>list[i].code=r.code);status(`Đã đọc chữ ${list.length} trang → ${spGroups().length} file. Kiểm tra lại loại hồ sơ từng trang nếu cần.`,1,'sst','sprog')}
+  rs.forEach((r,i)=>{list[i].code=r.code;list[i].pn=r.pn});
+  status(`Đã đọc chữ ${list.length} trang → ${spGroups().length} file.`+(rs.warn&&rs.warn.length?' ⚠ '+rs.warn.join('; ')+'.':'')+' Kiểm tra lại loại hồ sơ từng trang nếu cần.',1,'sst','sprog')}
  catch(e){status('Không tải được bộ đọc chữ. Hãy chọn loại hồ sơ cho từng trang bên dưới.',null,'sst','sprog')}}
 async function spClassify(){const list=SP.pages;if(!list.length)return;const cl=await getSample();
  if(!cl)return spOCR(list);
@@ -900,18 +942,21 @@ async function spClassify(){const list=SP.pages;if(!list.length)return;const cl=
   let res;try{res=await cl.json(prompt(batch.length,ctx),{images:imgs})}catch(e){status((ERRS[e.code]||'Nhận diện bị gián đoạn, bấm "Nhận diện lại".')+' Bạn vẫn có thể chọn loại hồ sơ thủ công.',null,'sst','sprog');return}
   const arr=Array.isArray(res)?res:(res&&Array.isArray(res.ket_qua)?res.ket_qua:[]);
   for(const r of arr){const pg=batch[(+r.anh||0)-1];if(!pg)continue;const code=String(r.ma||'').toUpperCase();pg.code=valid.has(code)?code:'KHAC';const xo=+r.xoay;pg.rot=[90,180,270].includes(xo)?xo:0;
+   pg.pn=num(r.trang_in)?{x:num(r.trang_in),y:num(r.tong)}:null;pg.dau=r.dau===true;
    if(r.ho_ten&&!$('kh').value.trim())$('kh').value=String(r.ho_ten).slice(0,80)}
   // trang "chưa xác định" kẹp giữa hai trang cùng loại → gán theo trang trước
   render()}
  for(let i=1;i<list.length-1;i++)if(list[i].code==='KHAC'&&list[i-1].code===list[i+1].code&&list[i-1].code!=='KHAC')list[i].code=list[i-1].code;
- status(`Đã nhận diện ${list.length} trang → ${spGroups().length} file. Kiểm tra lại loại hồ sơ từng trang nếu cần.`,1,'sst','sprog')}
+ // ghép lại theo số trang in ở chân trang
+ const its=list.map(pg=>({code:pg.code,strong:pg.dau,x:pg.pn&&pg.pn.x,y:pg.pn&&pg.pn.y}));const warn=seqGroup(its);its.forEach((it,i)=>list[i].code=it.code);
+ status(`Đã nhận diện ${list.length} trang → ${spGroups().length} file.`+(warn.length?' ⚠ '+warn.join('; ')+'.':'')+' Kiểm tra lại loại hồ sơ từng trang nếu cần.',1,'sst','sprog')}
 function spGroups(){const m=new Map();for(const pg of SP.pages){if(!m.has(pg.code))m.set(pg.code,[]);m.get(pg.code).push(pg)}
  const order=[...docsAll().map(d=>d[0]),'KHAC'];return [...m.entries()].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]))}
 function ranges(pgs){const idx=pgs.map(pg=>SP.pages.indexOf(pg)+1),out=[];let s=idx[0],p=s;for(const v of idx.slice(1).concat([null])){if(v===p+1){p=v;continue}out.push(s===p?''+s:s+'–'+p);s=p=v}return out.join(', ')}
 function spRender(){const el=$('sOut');if(!SP.pages.length){el.innerHTML='<div class="empty">Chọn 1 file PDF gộp toàn bộ hồ sơ (scan cả tập) — hệ thống đọc từng trang, nhận diện loại hồ sơ và tách thành các file riêng như HĐTD.pdf, CCCD.pdf, Sổ đỏ.pdf…</div>';return}
  const gs=spGroups();
  el.innerHTML=`<h3 style="font-size:16px;margin:16px 0 0">Sẽ tạo ${gs.length} file từ ${SP.pages.length} trang</h3><ul class="files">${gs.map(([c,pgs])=>`<li><span>${esc(fname(c))}</span><small>trang ${ranges(pgs)} · ${pgs.length} trang</small></li>`).join('')}</ul>
- <div class="spg">${SP.pages.map((pg,i)=>`<div class="pg" data-sp="${pg.id}"><img src="${pg.thumb}" alt="Trang ${i+1}"><div class="n">Trang ${i+1}${SP.docs.length>1?' · '+esc(SP.docs[pg.doc].name.slice(0,14)):''}${pg.rot?' · xoay '+pg.rot+'°':''}</div>
+ <div class="spg">${SP.pages.map((pg,i)=>`<div class="pg" data-sp="${pg.id}"><img src="${pg.thumb}" alt="Trang ${i+1}"><div class="n">Trang ${i+1}${SP.docs.length>1?' · '+esc(SP.docs[pg.doc].name.slice(0,14)):''}${pg.rot?' · xoay '+pg.rot+'°':''}${pg.pn?` · <b>số in ${pg.pn.x}${pg.pn.y?'/'+pg.pn.y:''}</b>`:''}</div>
   <select data-act="code" aria-label="Loại hồ sơ trang ${i+1}">${codeOptions(pg.code)}</select>${i?`<div class="tools"><button data-act="sprev">↑ Giống trang trước</button></div>`:''}</div>`).join('')}</div>`}
 $('fSplit').onchange=e=>{let fs=[...e.target.files];e.target.value='';if(!fs.length)return;run(async()=>{fs=(await expandZips(fs)).filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');if(!fs.length){toast('Không có file PDF nào');return}await spAdd(fs);render();await spClassify()})};
 $('sReAI').onclick=()=>run(spClassify);
