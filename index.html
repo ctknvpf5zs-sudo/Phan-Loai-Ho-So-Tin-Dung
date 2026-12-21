@@ -140,7 +140,7 @@ header{position:relative;overflow:hidden}
 <body>
 <header><div class="snow" aria-hidden="true"><i style="left:8%;animation-duration:7s;animation-delay:-1s;font-size:10px">❄</i><i style="left:22%;animation-duration:9s;animation-delay:-4s;font-size:8px">❄</i><i style="left:37%;animation-duration:6s;animation-delay:-2s;font-size:12px">❄</i><i style="left:51%;animation-duration:8s;animation-delay:-6s;font-size:9px">❄</i><i style="left:64%;animation-duration:10s;animation-delay:-3s;font-size:11px">❄</i><i style="left:78%;animation-duration:7s;animation-delay:-5s;font-size:8px">❄</i><i style="left:90%;animation-duration:9s;animation-delay:-0s;font-size:10px">❄</i><i style="left:46%;animation-duration:11s;animation-delay:-8s;font-size:7px">❄</i><i class="st" style="right:18%;top:10px;font-size:14px">★</i><i class="st" style="right:30%;top:58px;font-size:10px;animation-delay:-1s">★</i></div><div class="hd">
   <div class="logo" id="logo"></div>
-  <div><h1 id="unit"></h1><p><span class="xm" style="color:#ffd9d9">Merry Christmas · </span>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 21/12/2026</span></p></div>
+  <div><h1 id="unit"></h1><p><span class="xm" style="color:#ffd9d9">Merry Christmas · </span>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 21/12/2026 (2)</span></p></div>
   <button class="gear" id="gear" aria-label="Cài đặt">⚙</button>
 </div></header>
 <main>
@@ -507,7 +507,7 @@ const DOCS=[
 ['CCCD','CCCD','Căn cước công dân','PL',ALL,1,'ID'],['CC','Căn cước','Căn cước (mẫu mới)','PL',ALL,1,'ID'],['VNEID','VNeID','VNeID','PL',ALL,1,'ID'],
 ['DKKH','ĐKKH','Đăng ký kết hôn','PL',ALL,1,'HN'],['XNHN','XNTTHN','Xác nhận tình trạng hôn nhân','PL',ALL,1,'HN'],
 ['SODO','Sổ đỏ','Sổ đỏ (GCN quyền sử dụng đất)','TS',BDS,1],['BCTDG','BCTĐG','Báo cáo thẩm định giá tài sản','TS',BDS,1],['BBDG','BBĐG','Biên bản định giá','TS',BDS,1],
-['BBGN','BBGNTS','Biên bản giao nhận tài sản','TS',BDS,1],['DKGD','Phiếu ĐKGDĐB','Phiếu đăng ký giao dịch bảo đảm','TS',BDS,1],['PNK','PNKTS','Phiếu nhập kho tài sản','TS',BDS,1],['XNQH','XNQH','Xác nhận quy hoạch','TS',BDS,0],
+['HDTC','HĐTC','Hợp đồng thế chấp','TS',BDS,1],['BBGN','BBGNTS','Biên bản giao nhận tài sản','TS',BDS,1],['DKGD','Phiếu ĐKGDĐB','Phiếu đăng ký giao dịch bảo đảm','TS',BDS,1],['PNK','PNKTS','Phiếu nhập kho tài sản','TS',BDS,1],['XNQH','XNQH','Xác nhận quy hoạch','TS',BDS,0],
 ['HDMB','HĐMB','Hợp đồng mua bán','TS',DA,1],['BCXDCP','BCXĐCP','Báo cáo xác định chi phí','TS',DA,0],['HDQL3B','HĐQLTS ba bên','Hợp đồng quản lý tài sản ba bên','TS',DA,1],
 ['TTHTLS','TTHTLS','Thỏa thuận hỗ trợ lãi suất','TS',DA,0],['BLVTC','Biên lai VTC','Các biên lai chuyển tiền vốn tự có','TS',DA,1],['GXNTT','GXNTT','Giấy xác nhận thanh toán','TS',DA,1],
 ['BCDX','BCĐX','Báo cáo đề xuất','TD',ALL,1],['CIC','CIC','CIC','TD',ALL,1],['HDTD','HĐTD','Hợp đồng tín dụng','TD',ALL,'M','HD'],['HDHMTC','HĐHMTC','Hợp đồng cấp hạn mức thấu chi','TD',ALL,'TC','HD'],
@@ -613,7 +613,8 @@ const ERRS={not_granted:'Bạn chưa cho phép trang dùng Claude.',rate_limited
 let sampleNS;async function getSample(){if(sampleNS!==undefined)return sampleNS;try{sampleNS=window.claude?await window.claude.use('sample'):null}catch(e){sampleNS=null}return sampleNS}
 async function batchMax(cl){const lim=await cl.limits().catch(()=>null);return Math.min(8,lim?.images?.maxCount||0)}
 async function classifyOCR(list){try{const rs=await ocrClassify(list.map(p=>({get:async()=>scaled(await blobCanvas(p.final),1800)})),false,(t,f)=>status(t,f==null?null:.4+.6*f));
-  rs.forEach((r,i)=>{const p=list[i];p.code=r.code;p.pn=r.pn;p.weak=!!r.weak;p.pageNo=r.pn?r.pn.x:null});
+  rs.forEach((r,i)=>{const p=list[i];p.code=r.code;p.pn=r.pn;p.weak=!!r.weak;p.pageNo=r.pn?r.pn.x:null;if(r.rot)p.rot=(p.rot+r.rot)%360});
+  for(const p of list)await finalize(p);
   const warn=attachByPN(list);list.forEach(p=>p.pos=nextPos(p.code));reorder(new Set(list.map(p=>p.code)));
   status(`Đã đọc chữ và phân loại ${list.length} trang.`+(warn.length?' ⚠ '+warn.join('; ')+'.':'')+' Kiểm tra lại loại hồ sơ, trang nào sai thì chọn lại.',1)}
  catch(e){status('Không tải được bộ đọc chữ. Hãy chọn loại hồ sơ cho từng ảnh bên dưới.')}}
@@ -649,12 +650,14 @@ function parsePN(text,footer){if(!text)return null;const t=deacc(text).toLowerCa
 function pn(x,y){x=num(x);y=num(y);if(!x||(y&&x>y))return null;return {x,y}}
 /* Ghép các trang LIÊN TIẾP (file gộp) thành tài liệu: trang 1 mở tài liệu mới, trang 2..n đi theo trang 1;
    trang không số nhưng tài liệu trước còn thiếu trang → nối tiếp. Trả về cảnh báo thiếu/thừa trang. */
-function seqGroup(items){let cur=null;const docs=[];
+function seqGroup(items){let cur=null;const docs=[];let unread=0;
  for(const it of items){const x=it.x||null,y=it.y||null;
+  if(it.unread&&!it.code&&!x){it.code='KHAC';unread++;cur=null;continue}
   const cont=cur&&(x?(x>1&&(x===cur.last+1||(y&&y===cur.y))):(!it.strong&&(cur.y?cur.n<cur.y:!it.code||it.code===cur.code||it.code==='KHAC')));
   if(cont){it.code=cur.code;cur.n++;cur.last=x||cur.last+1;cur.pages.push(it);continue}
   cur={code:it.code&&it.code!=='KHAC'?it.code:(it.code||'KHAC'),y,n:1,last:x||1,pages:[it]};docs.push(cur);it.code=cur.code}
  const warn=[];for(const d of docs)if(d.y&&d.n!==d.y)warn.push(`${docOf(d.code)[1]}: có ${d.n}/${d.y} trang`);
+ if(unread)warn.push(`${unread} trang không đọc được chữ → để ở file “Chưa xác định”`);
  return warn}
 /* Ảnh rời (không theo thứ tự): trang số >1 chưa rõ loại → gán vào tài liệu có trang 1 cùng tổng số trang */
 function attachByPN(list){const firsts=list.filter(p=>p.pn&&p.pn.x===1&&p.code!=='KHAC');
@@ -665,7 +668,7 @@ function attachByPN(list){const firsts=list.filter(p=>p.pn&&p.pn.x===1&&p.code!=
  return warn}
 /* ---------- nhận diện dự phòng bằng đọc chữ trên máy (khi không có Claude, VD bản GitHub) ---------- */
 const OCRKW=[
-['CCCD',['can cuoc cong dan','citizen identity card','can cuoc','identity card'],['so dinh danh ca nhan','personal identification number','ho chu dem va ten','ho va ten','full name','ngay sinh','date of birth','gioi tinh','quoc tich','nationality','que quan','noi thuong tru','noi cu tru','place of residence','dac diem nhan dang','idvnm','co gia tri den','date of expiry','cuc truong','noi dang ky khai sinh']],
+['CCCD',['can cuoc cong dan','citizen identity card','can cuoc','identity card','dac diem nhan dang','personal identification','ngon tro trai','ngon tro phai','left index finger','right index finger'],['so dinh danh ca nhan','personal identification number','ho chu dem va ten','ho va ten','full name','ngay sinh','date of birth','gioi tinh','quoc tich','nationality','que quan','noi thuong tru','noi cu tru','place of residence','dac diem nhan dang','idvnm','co gia tri den','date of expiry','cuc truong','noi dang ky khai sinh']],
 ['VNEID',['vneid','dinh danh dien tu','tai khoan dinh danh dien tu'],['bo cong an','ma qr','the can cuoc dien tu','muc do 2','thong tin cu tru','ho gia dinh','giay to tich hop','quan he voi chu ho']],
 ['DKKH',['giay chung nhan ket hon','dang ky ket hon','trich luc ket hon'],['ket hon','ho ten chong','ho ten vo','ho chu dem ten chong','ho chu dem ten vo','chu ky cua chong','chu ky cua vo','ngay dang ky']],
 ['XNHN',['xac nhan tinh trang hon nhan','tinh trang hon nhan'],['chua dang ky ket hon','doc than','giay nay co gia tri','muc dich su dung','dang ky ket hon voi']],
@@ -673,7 +676,7 @@ const OCRKW=[
 ['CIC',['cic','trung tam thong tin tin dung','bao cao thong tin tin dung','thong tin tin dung quoc gia'],['du no','no xau','to chuc tin dung','nhom no','thong tin quan he tin dung','ma cic','lich su tra no']],
 ['HDTD',['hop dong tin dung','hop dong cho vay','hop dong tin dung ca nhan','hop dong cho vay tung lan'],['ben vay','ben cho vay','lai suat cho vay','ky han tra no','giai ngan','tra no goc','lai qua han','dieu chinh lai suat','so tien vay','thoi han cho vay','muc dich vay']],
 ['HDHMTC',['hop dong cap han muc thau chi','han muc thau chi','hop dong thau chi'],['thau chi','tai khoan thanh toan','han muc','so du thau chi','lai suat thau chi']],
-['XHTD',['xep hang tin dung','xep hang khach hang','xep hang thong tin khach hang','ket qua xep hang','cham diem tin dung','cham diem xep hang'],['hang','diem','chi tieu','tong diem','he thong xep hang','tin dung noi bo']],
+['XHTD',['bao cao thong tin khach hang ca nhan','bao cao thong tin khach hang','thong tin cham diem khach hang','xep hang tin dung','xep hang khach hang','xep hang thong tin khach hang','ket qua xep hang','cham diem tin dung','cham diem xep hang'],['hang','diem','chi tieu','tong diem','he thong xep hang','tin dung noi bo']],
 ['GDNVV',['giay de nghi vay von','de nghi vay von','giay de nghi vay von kiem phuong an tra no','de nghi vay von kiem phuong an'],['so tien de nghi vay','thoi han vay','muc dich vay','nguon tra no','phuong an tra no','kinh gui']],
 ['BKMD',['bang ke muc dich su dung von','bang ke su dung von'],['muc dich su dung von','noi dung','so tien','don vi tinh']],
 ['BKRV',['bang ke rut von','giay nhan no','giay nhan no kiem bang ke rut von','de nghi rut von'],['rut von','so tien nhan no','ngay nhan no','so tai khoan','don vi thu huong']],
@@ -684,8 +687,9 @@ const OCRKW=[
 ['BBTLXS',['bien ban thanh ly','thanh ly hop dong','bien ban nghiem thu va thanh ly'],['thanh ly','nghiem thu','hai ben thong nhat','da hoan thanh']],
 ['GDNTT',['giay de nghi thanh toan','de nghi thanh toan'],['so tien de nghi thanh toan','thanh toan','so tai khoan','ngan hang']],
 ['GTU',['giay tam ung','giay de nghi tam ung','de nghi tam ung','tam ung'],['so tien tam ung','ly do tam ung','thoi han thanh toan']],
-['SODO',['giay chung nhan quyen su dung dat','quyen so huu nha o','quyen su dung dat quyen so huu nha o','tai san khac gan lien voi dat'],['thua dat so','to ban do so','dien tich','muc dich su dung','thoi han su dung','nguon goc su dung','so do thua dat','nhung thay doi sau khi cap giay chung nhan','hinh thuc su dung','so vao so cap']],
+['SODO',['giay chung nhan quyen su dung dat','so do thua dat','nhung thay doi sau khi cap giay chung nhan','nguoi su dung dat chu so huu nha o','quyen so huu nha o','quyen su dung dat quyen so huu nha o','tai san khac gan lien voi dat'],['thua dat so','to ban do so','dien tich','muc dich su dung','thoi han su dung','nguon goc su dung','so do thua dat','nhung thay doi sau khi cap giay chung nhan','hinh thuc su dung','so vao so cap']],
 ['BCTDG',['bao cao tham dinh gia','chung thu tham dinh gia','bao cao ket qua tham dinh gia','tham dinh gia'],['tham dinh vien','gia tri tai san','phuong phap so sanh','phuong phap chi phi','co so gia tri','thoi diem tham dinh']],
+['HDTC',['hop dong the chap','hop dong the chap bat dong san','hop dong the chap tai san','hop dong the chap quyen su dung dat'],['ben the chap','ben nhan the chap','tai san the chap','nghia vu duoc bao dam']],
 ['BBDG',['bien ban dinh gia','bien ban xac dinh gia tri tai san','bien ban dinh gia tai san','dinh gia lai tai san'],['dinh gia','gia tri dinh gia','tai san bao dam','ben bao dam']],
 ['BBGN',['bien ban giao nhan tai san','bien ban giao nhan','bien ban giao nhan ho so tai san'],['ben giao','ben nhan','giao nhan','ban goc']],
 ['DKGD',['phieu yeu cau dang ky','dang ky bien phap bao dam','phieu dang ky giao dich bao dam','dang ky giao dich bao dam','dang ky the chap'],['van phong dang ky dat dai','chi nhanh van phong dang ky','ben bao dam','ben nhan bao dam','chung nhan dang ky']],
@@ -717,21 +721,31 @@ function ocrPick(text){const n=normT(text),lines=(text||'').split('\n').filter(l
   for(const k of strong){if(hasK(top,k))sc=Math.max(sc,10+k.length/10);else if(hasK(n,k))sc=Math.max(sc,3+k.length/20)}
   for(const k of weak)if(hasK(n,k))sc+=1;
   if(!best||sc>best.sc)best={code,sc}}
+ if(/idvnm\d/.test(n.replace(/ /g,''))&&(!best||best.sc<10))best={code:'CCCD',sc:10};
  if(!best||best.sc<5)return {code:null,strong:false};
  let code=best.code;if(code==='CCCD'&&!hasK(n,'can cuoc cong dan')&&hasK(n,'can cuoc'))code='CC';
   return {code,strong:best.sc>=10,weak:best.sc<10}}
 // items: [{get: async()=>canvas}] ; seq: trang liên tiếp (file gộp) → trang không nhận ra gán theo trang trước
 function band(c,y0,y1){const h=Math.round(c.height*(y1-y0)),o=mk(c.width*2,h*2),x=o.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,c.height*y0,c.width,h,0,0,o.width,o.height);return o}
+/* đánh giá một lần đọc: số từ đọc chắc chắn (độ tin cậy cao, có chữ cái) */
+function ocrScore(data){const ws=(data.words||[]).filter(x=>x.confidence>=70&&/[a-zà-ỹđ]{2,}/i.test(x.text));return ws.length+(data.confidence||0)/20}
+/* tự xoay: đọc thử ảnh thu nhỏ ở 4 hướng, chọn hướng đọc được nhiều chữ nhất */
+async function bestRotation(w,c){const s=scaled(c,1100);let best={rot:0,sc:-1},r0=null;
+ for(const rot of [0,90,270,180]){const {data}=await w.recognize(rotate(s,rot));const sc=ocrScore(data);if(rot===0)r0=sc;
+  if(sc>best.sc)best={rot,sc};
+  if(rot===0&&sc>=60)break}  // trang thẳng, đọc tốt → không cần thử tiếp
+ if(best.rot&&best.sc<r0*1.25+4)best={rot:0,sc:r0};return best}
 async function ocrClassify(items,seq,onSt){const w=await ocrWorker(onSt);const out=[];
  for(let i=0;i<items.length;i++){onSt&&onSt(`Đang đọc chữ trang ${i+1}/${items.length}…`,i/items.length);
-  let r={code:null,strong:false,pn:null};
-  try{const c=await items[i].get();const {data}=await w.recognize(c);r=ocrPick(data.text);
+  let r={code:null,strong:false,pn:null,rot:0,unread:false};
+  try{let c=await items[i].get();const bo=await bestRotation(w,c);if(bo.rot)c=rotate(c,bo.rot);
+   const {data}=await w.recognize(c);r=ocrPick(data.text);r.rot=bo.rot;r.unread=ocrScore(data)<12;
    // số trang: chân trang trước, rồi đầu trang, rồi toàn trang
    let p=parsePN((await w.recognize(band(c,.86,1))).data.text,true);
    if(!p)p=parsePN((await w.recognize(band(c,0,.09))).data.text,true);
    if(!p)p=parsePN(data.text,false);r.pn=p}catch(e){console.warn(e)}
   out.push(r)}
- if(seq){const its=out.map(r=>({code:r.code,strong:r.strong,x:r.pn&&r.pn.x,y:r.pn&&r.pn.y}));const warn=seqGroup(its);its.forEach((it,i)=>out[i].code=it.code);out.warn=warn}
+ if(seq){const its=out.map(r=>({code:r.code,strong:r.strong,unread:r.unread,x:r.pn&&r.pn.x,y:r.pn&&r.pn.y}));const warn=seqGroup(its);its.forEach((it,i)=>out[i].code=it.code);out.warn=warn}
  else out.forEach(r=>{if(!r.code)r.code='KHAC'});
  return out}
 /* ---------- giao diện ---------- */
@@ -928,7 +942,7 @@ async function spAdd(files){for(const f of files){const buf=new Uint8Array(await
   for(let n=1;n<=pdf.numPages;n++){status(`Đang đọc ${f.name}: trang ${n}/${pdf.numPages}`,n/pdf.numPages*.3,'sst','sprog');
    const pg={id:++SP.seq,doc:di,n,code:'KHAC',rot:0};pg.thumb=URL.createObjectURL(await toBlob(await spRenderPage(pg,420),.8));SP.pages.push(pg)}}}
 async function spOCR(list){try{const rs=await ocrClassify(list.map(pg=>({get:()=>spRenderPage(pg,1800)})),true,(t,f)=>{status(t,f==null?null:.3+.7*f,'sst','sprog')});
-  rs.forEach((r,i)=>{list[i].code=r.code;list[i].pn=r.pn});
+  rs.forEach((r,i)=>{list[i].code=r.code;list[i].pn=r.pn;list[i].rot=r.rot||0});
   status(`Đã đọc chữ ${list.length} trang → ${spGroups().length} file.`+(rs.warn&&rs.warn.length?' ⚠ '+rs.warn.join('; ')+'.':'')+' Kiểm tra lại loại hồ sơ từng trang nếu cần.',1,'sst','sprog')}
  catch(e){status('Không tải được bộ đọc chữ. Hãy chọn loại hồ sơ cho từng trang bên dưới.',null,'sst','sprog')}}
 async function spClassify(){const list=SP.pages;if(!list.length)return;const cl=await getSample();
@@ -956,7 +970,7 @@ function ranges(pgs){const idx=pgs.map(pg=>SP.pages.indexOf(pg)+1),out=[];let s=
 function spRender(){const el=$('sOut');if(!SP.pages.length){el.innerHTML='<div class="empty">Chọn 1 file PDF gộp toàn bộ hồ sơ (scan cả tập) — hệ thống đọc từng trang, nhận diện loại hồ sơ và tách thành các file riêng như HĐTD.pdf, CCCD.pdf, Sổ đỏ.pdf…</div>';return}
  const gs=spGroups();
  el.innerHTML=`<h3 style="font-size:16px;margin:16px 0 0">Sẽ tạo ${gs.length} file từ ${SP.pages.length} trang</h3><ul class="files">${gs.map(([c,pgs])=>`<li><span>${esc(fname(c))}</span><small>trang ${ranges(pgs)} · ${pgs.length} trang</small></li>`).join('')}</ul>
- <div class="spg">${SP.pages.map((pg,i)=>`<div class="pg" data-sp="${pg.id}"><img src="${pg.thumb}" alt="Trang ${i+1}"><div class="n">Trang ${i+1}${SP.docs.length>1?' · '+esc(SP.docs[pg.doc].name.slice(0,14)):''}${pg.rot?' · xoay '+pg.rot+'°':''}${pg.pn?` · <b>số in ${pg.pn.x}${pg.pn.y?'/'+pg.pn.y:''}</b>`:''}</div>
+ <div class="spg">${SP.pages.map((pg,i)=>`<div class="pg" data-sp="${pg.id}"><img src="${pg.thumb}" alt="Trang ${i+1}"${pg.rot?` style="transform:rotate(${pg.rot}deg)${pg.rot%180?' scale(.72)':''}"`:''}><div class="n">Trang ${i+1}${SP.docs.length>1?' · '+esc(SP.docs[pg.doc].name.slice(0,14)):''}${pg.rot?' · xoay '+pg.rot+'°':''}${pg.pn?` · <b>số in ${pg.pn.x}${pg.pn.y?'/'+pg.pn.y:''}</b>`:''}</div>
   <select data-act="code" aria-label="Loại hồ sơ trang ${i+1}">${codeOptions(pg.code)}</select>${i?`<div class="tools"><button data-act="sprev">↑ Giống trang trước</button></div>`:''}</div>`).join('')}</div>`}
 $('fSplit').onchange=e=>{let fs=[...e.target.files];e.target.value='';if(!fs.length)return;run(async()=>{fs=(await expandZips(fs)).filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');if(!fs.length){toast('Không có file PDF nào');return}await spAdd(fs);render();await spClassify()})};
 $('sReAI').onclick=()=>run(spClassify);
