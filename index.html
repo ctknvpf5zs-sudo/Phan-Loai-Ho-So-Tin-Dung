@@ -140,7 +140,7 @@ header{position:relative;overflow:hidden}
 <body>
 <header><div class="snow" aria-hidden="true"><i style="left:8%;animation-duration:7s;animation-delay:-1s;font-size:10px">❄</i><i style="left:22%;animation-duration:9s;animation-delay:-4s;font-size:8px">❄</i><i style="left:37%;animation-duration:6s;animation-delay:-2s;font-size:12px">❄</i><i style="left:51%;animation-duration:8s;animation-delay:-6s;font-size:9px">❄</i><i style="left:64%;animation-duration:10s;animation-delay:-3s;font-size:11px">❄</i><i style="left:78%;animation-duration:7s;animation-delay:-5s;font-size:8px">❄</i><i style="left:90%;animation-duration:9s;animation-delay:-0s;font-size:10px">❄</i><i style="left:46%;animation-duration:11s;animation-delay:-8s;font-size:7px">❄</i><i class="st" style="right:18%;top:10px;font-size:14px">★</i><i class="st" style="right:30%;top:58px;font-size:10px;animation-delay:-1s">★</i></div><div class="hd">
   <div class="logo" id="logo"></div>
-  <div><h1 id="unit"></h1><p><span class="xm" style="color:#ffd9d9">Merry Christmas · </span>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 21/12/2026 (2)</span></p></div>
+  <div><h1 id="unit"></h1><p><span class="xm" style="color:#ffd9d9">Merry Christmas · </span>Số hóa &amp; kiểm tra hồ sơ tín dụng cá nhân · <span style="opacity:.75">bản 21/12/2026 (3)</span></p></div>
   <button class="gear" id="gear" aria-label="Cài đặt">⚙</button>
 </div></header>
 <main>
@@ -603,12 +603,14 @@ Quy tắc:
 - QUAN TRỌNG – SỐ TRANG: trước hết hãy đọc số trang in ở CHÂN TRANG (cuối trang), nếu không có thì ở đầu trang: dạng "Trang 2/5", "Trang 2 trên 5", "2/5", "Page 2 of 5", "- 2 -" hoặc một con số đứng riêng ở giữa/góc chân trang.
   trang_in: số trang in đó (VD "Trang 2/5" → 2); null nếu trang không in số. tong: tổng số trang in (VD "Trang 2/5" → 5); null nếu không có.
   Trang có số trang lớn hơn 1 KHÔNG BAO GIỜ là trang đầu của một tài liệu mới: gán cùng mã với tài liệu chứa trang 1 tương ứng (cùng tổng số trang, cùng mẫu trình bày).
-- dau: true nếu đây là trang đầu tiên của một tài liệu (có tiêu đề/tên văn bản hoặc trang_in = 1), ngược lại false.
+- dau: true nếu đây là trang đầu tiên của một tài liệu (có TIÊU ĐỀ/tên văn bản ở đầu trang hoặc trang_in = 1), ngược lại false. Trang có điều khoản nhắc tới tên văn bản khác (VD HĐTD nhắc "hợp đồng thế chấp") KHÔNG phải trang đầu.
+- cuoi: true nếu là trang cuối của tài liệu (trang ký của cấp phê duyệt trong Báo cáo đề xuất; trang lời chứng công chứng của Hợp đồng thế chấp), ngược lại false.
+- SỐ TRANG THƯỜNG GẶP (dùng để không ghép thừa/thiếu): CCCD 2 trang (mặt trước + mặt sau); Đăng ký kết hôn 1; Báo cáo đề xuất 8–10 (trang cuối là trang ký phê duyệt); Hợp đồng tín dụng 6–8 (trang 3–4 thường là trang ký, các trang sau vẫn thuộc HĐTD); Hợp đồng thế chấp 13–14 (trang cuối là lời chứng); Sổ đỏ 3–4; Biên bản định giá 2 (tối đa 3); Hợp đồng lao động 4; Xác nhận thu nhập 1; Báo cáo thông tin khách hàng cá nhân (XHTD) 3 (trang cuối là trang ký); Đề nghị vay vốn 4.
 - trang: thứ tự trang trong tài liệu — dùng trang_in nếu có; nếu không có, ước lượng (1,2,3…) theo nội dung; null nếu không rõ.
 - xoay: số độ cần xoay theo chiều kim đồng hồ để chữ đứng thẳng (0, 90, 180 hoặc 270).
 - ho_ten: chỉ điền ở mặt trước giấy tờ tùy thân, ghi họ tên in trên đó; còn lại null.
 Chỉ trả về một mảng JSON, mỗi ảnh một phần tử, ví dụ:
-[{"anh":1,"ma":"HDTD","trang":1,"trang_in":1,"tong":5,"dau":true,"mat":null,"xoay":0,"ho_ten":null}]`}
+[{"anh":1,"ma":"HDTD","trang":1,"trang_in":1,"tong":5,"dau":true,"cuoi":false,"mat":null,"xoay":0,"ho_ten":null}]`}
 const ERRS={not_granted:'Bạn chưa cho phép trang dùng Claude.',rate_limited:'Đã chạm giới hạn sử dụng, thử lại sau ít phút.',invalid_json:'Kết quả nhận diện không đọc được, bấm "Nhận diện lại".'};
 let sampleNS;async function getSample(){if(sampleNS!==undefined)return sampleNS;try{sampleNS=window.claude?await window.claude.use('sample'):null}catch(e){sampleNS=null}return sampleNS}
 async function batchMax(cl){const lim=await cl.limits().catch(()=>null);return Math.min(8,lim?.images?.maxCount||0)}
@@ -648,15 +650,39 @@ function parsePN(text,footer){if(!text)return null;const t=deacc(text).toLowerCa
  if((m=t.match(/trang\s*(?:so\s*)?(\d{1,3})\b/)))return pn(m[1],null);
  return null}
 function pn(x,y){x=num(x);y=num(y);if(!x||(y&&x>y))return null;return {x,y}}
-/* Ghép các trang LIÊN TIẾP (file gộp) thành tài liệu: trang 1 mở tài liệu mới, trang 2..n đi theo trang 1;
-   trang không số nhưng tài liệu trước còn thiếu trang → nối tiếp. Trả về cảnh báo thiếu/thừa trang. */
+/* Số trang thường gặp của từng loại hồ sơ [tối thiểu, tối đa] — theo kinh nghiệm phòng KHƯT 2 */
+const PLIM={CCCD:[1,2],CC:[1,2],VNEID:[1,2],DKKH:[1,1],XNHN:[1,1],BCDX:[6,10],HDTD:[4,8],HDHMTC:[4,8],HDTC:[10,14],SODO:[3,4],BBDG:[1,3],HDLD:[2,4],XNTN:[1,1],XHTD:[2,3],GDNVV:[2,4],KHAC:[1,1]};
+const plim=c=>PLIM[c]||[1,20];
+/* Dấu hiệu trang cuối: BCĐX kết thúc ở trang ký của cấp phê duyệt; HĐTC kết thúc ở lời chứng công chứng */
+const ENDKW={BCDX:['y kien cua cap phe duyet','y kien cap phe duyet','cap phe duyet','y kien phe duyet','nguoi phe duyet','quyet dinh cua cap phe duyet'],HDTC:['loi chung cua cong chung vien','loi chung cua','loi chung']};
+/* Tách file gộp theo ĐÚNG THỨ TỰ trang:
+   - Trang có số in 2,3… nối tiếp tài liệu đang mở → luôn giữ chung.
+   - Trang số in 1, hoặc trang có TIÊU ĐỀ văn bản (dòng chữ in hoa ở đầu trang) → mở tài liệu mới.
+   - Tài liệu đã đủ số trang (theo "x/y", theo giới hạn từng loại, hoặc đã gặp trang ký phê duyệt / lời chứng) → trang sau mở tài liệu mới.
+   Mỗi trang được gán it.seg = số thứ tự tài liệu. */
 function seqGroup(items){let cur=null;const docs=[];let unread=0;
- for(const it of items){const x=it.x||null,y=it.y||null;
-  if(it.unread&&!it.code&&!x){it.code='KHAC';unread++;cur=null;continue}
-  const cont=cur&&(x?(x>1&&(x===cur.last+1||(y&&y===cur.y))):(!it.strong&&(cur.y?cur.n<cur.y:!it.code||it.code===cur.code||it.code==='KHAC')));
-  if(cont){it.code=cur.code;cur.n++;cur.last=x||cur.last+1;cur.pages.push(it);continue}
-  cur={code:it.code&&it.code!=='KHAC'?it.code:(it.code||'KHAC'),y,n:1,last:x||1,pages:[it]};docs.push(cur);it.code=cur.code}
- const warn=[];for(const d of docs)if(d.y&&d.n!==d.y)warn.push(`${docOf(d.code)[1]}: có ${d.n}/${d.y} trang`);
+ const close=()=>{if(!cur)return;if((cur.y&&cur.n>=cur.y)||cur.n>=cur.max)cur.closed=true};
+ const open=(it,code)=>{const L=plim(code);cur={code,y:it.y||null,n:1,last:it.x||1,min:L[0],max:Math.max(L[1],it.y||0),closed:false,pages:[it]};docs.push(cur);it.code=code;it.seg=docs.length;
+  if((it.ends||[]).includes(code)&&cur.n>=cur.min)cur.closed=true;close()};
+ const add=it=>{cur.n++;cur.last=it.x||cur.last+1;cur.pages.push(it);it.code=cur.code;it.seg=docs.length;if(!cur.y&&it.y)cur.y=it.y;
+  if((it.ends||[]).includes(cur.code)&&cur.n>=cur.min)cur.closed=true;close()};
+ for(const it of items){const x=it.x||null,y=it.y||null,tc=it.title||null,g=it.code&&it.code!=='KHAC'?it.code:null;
+  if(it.unread&&!g&&!tc&&!x){ // trang không đọc được chữ
+   if(cur&&!cur.closed&&cur.n<cur.min){add(it);continue}
+   unread++;const keep=cur;open(it,'KHAC');cur=keep&&!keep.closed?keep:null;continue}
+  let start;
+  if(!cur)start=true;
+  else if(x===1)start=true;
+  else if(x&&x>1&&(x===cur.last+1||(y&&cur.y&&y===cur.y&&x<=y)))start=false;   // số trang nối tiếp
+  else if(tc&&tc!==cur.code)start=true;                                          // tiêu đề loại văn bản khác
+  else if(cur.closed)start=true;                                                 // tài liệu trước đã đủ trang
+  else if(tc&&tc===cur.code&&cur.n>=cur.min)start=true;                          // tiêu đề trang đầu cùng loại (VD 2 Sổ đỏ, 2 CCCD)
+  else if(it.strong&&g&&g!==cur.code&&(cur.n>=cur.min||it.card))start=true;   // mặt thẻ CCCD (vân tay, đặc điểm nhân dạng, dòng MRZ): dấu hiệu rất rõ
+  else start=false;
+  if(start)open(it,tc||g||'KHAC');else add(it)}
+ const warn=[];for(const d of docs){if(d.code==='KHAC')continue;const nm=docOf(d.code)[1];
+  if(d.y&&d.n!==d.y)warn.push(`${nm}: có ${d.n}/${d.y} trang`);
+  else if(!d.y&&PLIM[d.code]&&d.n<PLIM[d.code][0])warn.push(`${nm}: chỉ có ${d.n} trang (thường ≥ ${PLIM[d.code][0]})`)}
  if(unread)warn.push(`${unread} trang không đọc được chữ → để ở file “Chưa xác định”`);
  return warn}
 /* Ảnh rời (không theo thứ tự): trang số >1 chưa rõ loại → gán vào tài liệu có trang 1 cùng tổng số trang */
@@ -725,6 +751,14 @@ function ocrPick(text){const n=normT(text),lines=(text||'').split('\n').filter(l
  if(!best||best.sc<5)return {code:null,strong:false};
  let code=best.code;if(code==='CCCD'&&!hasK(n,'can cuoc cong dan')&&hasK(n,'can cuoc'))code='CC';
   return {code,strong:best.sc>=10,weak:best.sc<10}}
+const NOHEAD=new Set(['so do thua dat','nhung thay doi sau khi cap giay chung nhan','dac diem nhan dang','personal identification','ngon tro trai','ngon tro phai','left index finger','right index finger','tai san khac gan lien voi dat','quyen so huu nha o','can cuoc','identity card','to trinh','tam ung','ba ben','sao ke','bien lai','phieu thu','bang luong','cic','han muc thau chi','thong tin cham diem khach hang']);
+const isUpper=l=>{const ls=[...l].filter(ch=>ch.toLowerCase()!==ch.toUpperCase());if(ls.length<6)return false;return ls.filter(ch=>ch===ch.toUpperCase()).length/ls.length>=.75};
+/* Tiêu đề văn bản: dòng IN HOA trong ~12 dòng đầu trang chứa tên loại văn bản */
+function titlePick(text){const lines=(text||'').split('\n').map(l=>l.trim()).filter(l=>l.length>3);const top=lines.slice(0,Math.min(14,Math.max(6,Math.ceil(lines.length*.4))));
+ let best=null;for(let i=0;i<top.length;i++){if(!isUpper(top[i]))continue;const n=normT(top[i]+(top[i+1]&&isUpper(top[i+1])?' '+top[i+1]:''));
+  for(const [code,strong] of OCRKW)for(const k of strong){if(NOHEAD.has(k)||!hasK(n,k))continue;if(!best||k.length>best.len)best={code,len:k.length}}}
+ if(!best)return null;let c=best.code;if(c==='CCCD'&&!/can cuoc cong dan|citizen/.test(normT(text))&&/can cuoc/.test(normT(text)))c='CC';return c}
+function endPick(text){const n=normT(text);return Object.keys(ENDKW).filter(c=>ENDKW[c].some(k=>hasK(n,k)))}
 // items: [{get: async()=>canvas}] ; seq: trang liên tiếp (file gộp) → trang không nhận ra gán theo trang trước
 function band(c,y0,y1){const h=Math.round(c.height*(y1-y0)),o=mk(c.width*2,h*2),x=o.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,c.height*y0,c.width,h,0,0,o.width,o.height);return o}
 /* đánh giá một lần đọc: số từ đọc chắc chắn (độ tin cậy cao, có chữ cái) */
@@ -739,13 +773,13 @@ async function ocrClassify(items,seq,onSt){const w=await ocrWorker(onSt);const o
  for(let i=0;i<items.length;i++){onSt&&onSt(`Đang đọc chữ trang ${i+1}/${items.length}…`,i/items.length);
   let r={code:null,strong:false,pn:null,rot:0,unread:false};
   try{let c=await items[i].get();const bo=await bestRotation(w,c);if(bo.rot)c=rotate(c,bo.rot);
-   const {data}=await w.recognize(c);r=ocrPick(data.text);r.rot=bo.rot;r.unread=ocrScore(data)<12;
+   const {data}=await w.recognize(c);r=ocrPick(data.text);r.title=titlePick(data.text);{const n=normT(data.text);r.card=/idvnm\d/.test(n.replace(/ /g,''))||['dac diem nhan dang','personal identification','ngon tro trai','ngon tro phai','left index finger','right index finger','citizen identity card'].some(k=>hasK(n,k))}r.ends=endPick(data.text);r.rot=bo.rot;r.unread=ocrScore(data)<12;
    // số trang: chân trang trước, rồi đầu trang, rồi toàn trang
    let p=parsePN((await w.recognize(band(c,.86,1))).data.text,true);
    if(!p)p=parsePN((await w.recognize(band(c,0,.09))).data.text,true);
    if(!p)p=parsePN(data.text,false);r.pn=p}catch(e){console.warn(e)}
   out.push(r)}
- if(seq){const its=out.map(r=>({code:r.code,strong:r.strong,unread:r.unread,x:r.pn&&r.pn.x,y:r.pn&&r.pn.y}));const warn=seqGroup(its);its.forEach((it,i)=>out[i].code=it.code);out.warn=warn}
+ if(seq){const its=out.map(r=>({code:r.code,card:r.card,title:r.title,ends:r.ends,strong:r.strong,unread:r.unread,x:r.pn&&r.pn.x,y:r.pn&&r.pn.y}));const warn=seqGroup(its);its.forEach((it,i)=>{out[i].code=it.code;out[i].seg=it.seg});out.warn=warn}
  else out.forEach(r=>{if(!r.code)r.code='KHAC'});
  return out}
 /* ---------- giao diện ---------- */
@@ -830,13 +864,15 @@ async function run(fn){if(S.busy)return;S.busy=true;render();try{await fn()}catc
 $('fAuto').onchange=e=>{let fs=[...e.target.files];e.target.value='';if(!fs.length)return;run(async()=>{fs=await expandZips(fs);const added=await addFiles(fs,null);render();await classify(added)})};
 $('reAI').onclick=()=>run(async()=>{S.pages.forEach(p=>{p.rot=0});await classify(S.pages.slice())});
 document.addEventListener('change',e=>{const a=e.target.dataset.act;if(!a)return;
- if(a==='code'){const el=e.target.closest('.pg');if(el.dataset.sp!=null){const pg=SP.pages.find(x=>x.id==el.dataset.sp);pg.code=e.target.value;render();return}
+ if(a==='code'){const el=e.target.closest('.pg');if(el.dataset.sp!=null){const i=SP.pages.findIndex(x=>x.id==el.dataset.sp),pg=SP.pages[i],pv=SP.pages[i-1],nx=SP.pages[i+1];pg.code=e.target.value;pg.seg=pv&&pv.code===pg.code?pv.seg:nx&&nx.code===pg.code?nx.seg:'m'+pg.id;render();return}
   const p=S.pages.find(p=>p.id==el.dataset.id);p.code=e.target.value;p.pos=nextPos(p.code);run(()=>finalize(p))}
  if(a==='req'){const c=e.target.closest('.it').dataset.code;S.req[type()+':'+c]=e.target.checked;ls.set('req',S.req);render()}
  if(a==='addm'){const c=e.target.closest('.it').dataset.code,fs=[...e.target.files];e.target.value='';if(fs.length)run(async()=>addFiles(await expandZips(fs),c))}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act;
  if(a==='cdel'){const c=b.closest('.it').dataset.code;S.custom[type()]=(S.custom[type()]||[]).filter(x=>x.code!==c);ls.set('custom',S.custom);S.pages.forEach(p=>{if(p.code===c)p.code='KHAC'});render();return}
- if(a==='sprev'){const el=b.closest('.pg'),i=SP.pages.findIndex(x=>x.id==el.dataset.sp);if(i>0){SP.pages[i].code=SP.pages[i-1].code;render()}return}
+ if(a==='sprev'){const el=b.closest('.pg'),i=SP.pages.findIndex(x=>x.id==el.dataset.sp);if(i>0){const pv=SP.pages[i-1];for(let j=i;j<SP.pages.length&&SP.pages[j].seg===SP.pages[i].seg;j++){SP.pages[j].seg=pv.seg;SP.pages[j].code=pv.code}render()}return}
+ if(a==='scut'||a==='srot'){const el=b.closest('.pg'),i=SP.pages.findIndex(x=>x.id==el.dataset.sp),pg=SP.pages[i];if(!pg)return;
+  if(a==='srot')pg.rot=((pg.rot||0)+90)%360;else{const old=pg.seg,ns='c'+pg.id;for(let j=i;j<SP.pages.length&&SP.pages[j].seg===old;j++)SP.pages[j].seg=ns}render();return}
  const el=b.closest('.pg');if(!el||el.dataset.id==null)return;const p=S.pages.find(p=>p.id==el.dataset.id);if(!p)return;
  if(a==='edit')openEditor(p);
  if(a==='del'){S.pages=S.pages.filter(x=>x!==p);URL.revokeObjectURL(p.thumb);render()}
@@ -942,7 +978,7 @@ async function spAdd(files){for(const f of files){const buf=new Uint8Array(await
   for(let n=1;n<=pdf.numPages;n++){status(`Đang đọc ${f.name}: trang ${n}/${pdf.numPages}`,n/pdf.numPages*.3,'sst','sprog');
    const pg={id:++SP.seq,doc:di,n,code:'KHAC',rot:0};pg.thumb=URL.createObjectURL(await toBlob(await spRenderPage(pg,420),.8));SP.pages.push(pg)}}}
 async function spOCR(list){try{const rs=await ocrClassify(list.map(pg=>({get:()=>spRenderPage(pg,1800)})),true,(t,f)=>{status(t,f==null?null:.3+.7*f,'sst','sprog')});
-  rs.forEach((r,i)=>{list[i].code=r.code;list[i].pn=r.pn;list[i].rot=r.rot||0});
+  rs.forEach((r,i)=>{list[i].code=r.code;list[i].seg=r.seg;list[i].pn=r.pn;list[i].rot=r.rot||0});
   status(`Đã đọc chữ ${list.length} trang → ${spGroups().length} file.`+(rs.warn&&rs.warn.length?' ⚠ '+rs.warn.join('; ')+'.':'')+' Kiểm tra lại loại hồ sơ từng trang nếu cần.',1,'sst','sprog')}
  catch(e){status('Không tải được bộ đọc chữ. Hãy chọn loại hồ sơ cho từng trang bên dưới.',null,'sst','sprog')}}
 async function spClassify(){const list=SP.pages;if(!list.length)return;const cl=await getSample();
@@ -956,22 +992,25 @@ async function spClassify(){const list=SP.pages;if(!list.length)return;const cl=
   let res;try{res=await cl.json(prompt(batch.length,ctx),{images:imgs})}catch(e){status((ERRS[e.code]||'Nhận diện bị gián đoạn, bấm "Nhận diện lại".')+' Bạn vẫn có thể chọn loại hồ sơ thủ công.',null,'sst','sprog');return}
   const arr=Array.isArray(res)?res:(res&&Array.isArray(res.ket_qua)?res.ket_qua:[]);
   for(const r of arr){const pg=batch[(+r.anh||0)-1];if(!pg)continue;const code=String(r.ma||'').toUpperCase();pg.code=valid.has(code)?code:'KHAC';const xo=+r.xoay;pg.rot=[90,180,270].includes(xo)?xo:0;
-   pg.pn=num(r.trang_in)?{x:num(r.trang_in),y:num(r.tong)}:null;pg.dau=r.dau===true;
+   pg.pn=num(r.trang_in)?{x:num(r.trang_in),y:num(r.tong)}:null;pg.dau=r.dau===true;pg.cuoi=r.cuoi===true;
    if(r.ho_ten&&!$('kh').value.trim())$('kh').value=String(r.ho_ten).slice(0,80)}
   // trang "chưa xác định" kẹp giữa hai trang cùng loại → gán theo trang trước
   render()}
- for(let i=1;i<list.length-1;i++)if(list[i].code==='KHAC'&&list[i-1].code===list[i+1].code&&list[i-1].code!=='KHAC')list[i].code=list[i-1].code;
  // ghép lại theo số trang in ở chân trang
- const its=list.map(pg=>({code:pg.code,strong:pg.dau,x:pg.pn&&pg.pn.x,y:pg.pn&&pg.pn.y}));const warn=seqGroup(its);its.forEach((it,i)=>list[i].code=it.code);
+ const its=list.map((pg,i)=>({code:pg.code,title:pg.code!=='KHAC'&&(pg.dau||!i||list[i-1].code!==pg.code)?pg.code:null,strong:pg.dau,ends:pg.cuoi?[pg.code]:[],x:pg.pn&&pg.pn.x,y:pg.pn&&pg.pn.y}));const warn=seqGroup(its);its.forEach((it,i)=>{list[i].code=it.code;list[i].seg=it.seg});
  status(`Đã nhận diện ${list.length} trang → ${spGroups().length} file.`+(warn.length?' ⚠ '+warn.join('; ')+'.':'')+' Kiểm tra lại loại hồ sơ từng trang nếu cần.',1,'sst','sprog')}
-function spGroups(){const m=new Map();for(const pg of SP.pages){if(!m.has(pg.code))m.set(pg.code,[]);m.get(pg.code).push(pg)}
- const order=[...docsAll().map(d=>d[0]),'KHAC'];return [...m.entries()].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]))}
+function spSegs(){const keys=new Map();let prev=null;for(const pg of SP.pages){const key=pg.seg!=null?'S'+pg.seg:(prev&&prev.code===pg.code?prev._k:'P'+pg.id);pg._k=key;if(!keys.has(key))keys.set(key,keys.size+1);pg._g=keys.get(key);prev=pg}}
+/* Danh sách file theo đúng thứ tự trang trong file gộp; cùng loại xuất hiện 2 lần → 2 file riêng */
+function spGroups(){spSegs();const m=new Map();for(const pg of SP.pages){if(!m.has(pg._g))m.set(pg._g,[]);m.get(pg._g).push(pg)}
+ const gs=[...m.values()].map(pgs=>{const cnt={};pgs.forEach(p=>cnt[p.code]=(cnt[p.code]||0)+1);const c=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return [c,pgs]});
+ const seen={},tot={};gs.forEach(([c])=>tot[c]=(tot[c]||0)+1);
+ return gs.map(([c,pgs],i)=>{seen[c]=(seen[c]||0)+1;const nm=fname(c).replace(/\.pdf$/,'');return [c,pgs,String(i+1).padStart(2,'0')+'_'+nm+(tot[c]>1?' ('+seen[c]+')':'')+'.pdf']})}
 function ranges(pgs){const idx=pgs.map(pg=>SP.pages.indexOf(pg)+1),out=[];let s=idx[0],p=s;for(const v of idx.slice(1).concat([null])){if(v===p+1){p=v;continue}out.push(s===p?''+s:s+'–'+p);s=p=v}return out.join(', ')}
 function spRender(){const el=$('sOut');if(!SP.pages.length){el.innerHTML='<div class="empty">Chọn 1 file PDF gộp toàn bộ hồ sơ (scan cả tập) — hệ thống đọc từng trang, nhận diện loại hồ sơ và tách thành các file riêng như HĐTD.pdf, CCCD.pdf, Sổ đỏ.pdf…</div>';return}
  const gs=spGroups();
- el.innerHTML=`<h3 style="font-size:16px;margin:16px 0 0">Sẽ tạo ${gs.length} file từ ${SP.pages.length} trang</h3><ul class="files">${gs.map(([c,pgs])=>`<li><span>${esc(fname(c))}</span><small>trang ${ranges(pgs)} · ${pgs.length} trang</small></li>`).join('')}</ul>
+ el.innerHTML=`<h3 style="font-size:16px;margin:16px 0 0">Sẽ tạo ${gs.length} file từ ${SP.pages.length} trang</h3><ul class="files">${gs.map(([c,pgs,fn])=>`<li><span>${esc(fn)}</span><small>trang ${ranges(pgs)} · ${pgs.length} trang</small></li>`).join('')}</ul>
  <div class="spg">${SP.pages.map((pg,i)=>`<div class="pg" data-sp="${pg.id}"><img src="${pg.thumb}" alt="Trang ${i+1}"${pg.rot?` style="transform:rotate(${pg.rot}deg)${pg.rot%180?' scale(.72)':''}"`:''}><div class="n">Trang ${i+1}${SP.docs.length>1?' · '+esc(SP.docs[pg.doc].name.slice(0,14)):''}${pg.rot?' · xoay '+pg.rot+'°':''}${pg.pn?` · <b>số in ${pg.pn.x}${pg.pn.y?'/'+pg.pn.y:''}</b>`:''}</div>
-  <select data-act="code" aria-label="Loại hồ sơ trang ${i+1}">${codeOptions(pg.code)}</select>${i?`<div class="tools"><button data-act="sprev">↑ Giống trang trước</button></div>`:''}</div>`).join('')}</div>`}
+  <select data-act="code" aria-label="Loại hồ sơ trang ${i+1}">${codeOptions(pg.code)}</select><div class="tools">${i?`<button data-act="sprev" title="Gộp vào tài liệu của trang trước">↑ Gộp trang trước</button><button data-act="scut" title="Bắt đầu tài liệu mới từ trang này">✂ Tách từ đây</button>`:''}<button data-act="srot" aria-label="Xoay trang ${i+1}">⟳</button></div></div>`).join('')}</div>`}
 $('fSplit').onchange=e=>{let fs=[...e.target.files];e.target.value='';if(!fs.length)return;run(async()=>{fs=(await expandZips(fs)).filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');if(!fs.length){toast('Không có file PDF nào');return}await spAdd(fs);render();await spClassify()})};
 $('sReAI').onclick=()=>run(spClassify);
 $('sClear').onclick=()=>{spClear();render()};
@@ -979,13 +1018,13 @@ async function spRaster(pgs){// chuyển trang thành ảnh JPEG để ép dung 
  const items=[];for(const pg of pgs){let c=await spRenderPage(pg,2000);c=rotate(c,pg.rot);items.push({canvas:c,w:c.width,h:c.height})}
  return imgsToPdf(await fitJpegs(items,LIMIT),false)}
 function spZip(){run(async()=>{const wantChk=await askChecklist();const {PDFDocument,degrees}=PDFLib,src=[];const zip=new JSZip(),gs=spGroups();let i=0;const big=[],ras=[];
- for(const [c,pgs] of gs){i++;status(`Đang tách file ${i}/${gs.length}: ${fname(c)}`,i/(gs.length+1),'sst','sprog');
+ for(const [c,pgs,fn] of gs){i++;status(`Đang tách file ${i}/${gs.length}: ${fn}`,i/(gs.length+1),'sst','sprog');
   const out=await PDFDocument.create();
   for(const pg of pgs){if(!src[pg.doc])src[pg.doc]=await PDFDocument.load(SP.docs[pg.doc].buf,{ignoreEncryption:true});
    const [cp]=await out.copyPages(src[pg.doc],[pg.n-1]);if(pg.rot)cp.setRotation(degrees((cp.getRotation().angle+pg.rot)%360));out.addPage(cp)}
   let bytes=await out.save();
-  if(S.lim&&bytes.length>LIMIT){status(`${fname(c)} > 2MB, đang nén…`,i/(gs.length+1),'sst','sprog');const r=new Uint8Array(await spRaster(pgs));if(r.length<bytes.length){bytes=r;ras.push(docOf(c)[1])}if(bytes.length>LIMIT)big.push(docOf(c)[1])}
-  zip.file(fname(c),bytes)}
+  if(S.lim&&bytes.length>LIMIT){status(`${fn} > 2MB, đang nén…`,i/(gs.length+1),'sst','sprog');const r=new Uint8Array(await spRaster(pgs));if(r.length<bytes.length){bytes=r;ras.push(docOf(c)[1])}if(bytes.length>LIMIT)big.push(docOf(c)[1])}
+  zip.file(fn,bytes)}
  if(wantChk){status('Đang tạo checklist…',.95,'sst','sprog');zip.file(chkName(),await checklistPdf())}
  const cif=clean($('cif').value),kh=clean($('kh').value),name=([cif,kh].filter(Boolean).join('_')||'HoSo')+'_tach.zip';
  status('Đang nén ZIP…',.98,'sst','sprog');
