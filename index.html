@@ -304,28 +304,38 @@ main{position:relative;z-index:1}
 </form></dialog>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script>window.JSZip||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"><\/script>')</script>
+<script>window.JSZip||document.write('<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/script>')</script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script>window.jspdf||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>')</script>
+<script>window.jspdf||document.write('<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"><\/script>')</script>
+<script src="lib/pdf.min.js"></script>
+<script>window.pdfjsLib||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>')</script>
+<script>window.pdfjsLib||document.write('<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"><\/script>')</script>
+<script src="lib/pdf.worker.min.js"></script>
+<script>window.pdfjsWorker||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"><\/script>')</script>
+<script>window.pdfjsWorker||document.write('<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"><\/script>')</script>
+<script src="lib/pdf-lib.min.js"></script>
+<script>window.PDFLib||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"><\/script>')</script>
+<script>window.PDFLib||document.write('<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"><\/script>')</script>
 <script>
 /* ===== Bộ quét tài liệu kiểu CamScanner (OpenCV.js, có dự phòng JS thuần) ===== */
 const SCAN=(()=>{
-const CV_URL='https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js';
+const CV_URLS=['lib/opencv.js','https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js'];
 let cvP=null;// lưu ý: cv là 'thenable' → không bao giờ resolve Promise trực tiếp bằng cv, bọc trong {cv}
 function loadCV(url){
  if(cvP)return cvP;
  cvP=new Promise(res=>{
   if(window.cv&&window.cv.Mat)return res({cv:window.cv});
-  const s=document.createElement('script');s.src=url||CV_URL;s.async=true;
-  const to=setTimeout(()=>res(null),60000);
-  s.onerror=()=>{clearTimeout(to);res(null)};
-  s.onload=()=>{// không await cv (thenable tự trỏ về chính nó → treo); chờ cv.Mat xuất hiện
+  const urls=url?[url]:CV_URLS.slice();let s;
+  const to=setTimeout(()=>res(null),90000);
+  const next=()=>{const u=urls.shift();if(!u){clearTimeout(to);res(null);return}s=document.createElement('script');s.src=u;s.async=true;s.onerror=next;s.onload=onload;document.head.appendChild(s)};
+  const onload=()=>{// không await cv (thenable tự trỏ về chính nó → treo); chờ cv.Mat xuất hiện
    const t0=Date.now(),poll=()=>{const c=window.cv;if(c&&c.Mat&&c.getStructuringElement){clearTimeout(to);res({cv:c});return}
     if(Date.now()-t0>45000){clearTimeout(to);res(null);return}setTimeout(poll,100)};
    try{if(window.cv&&!window.cv.Mat)window.cv.onRuntimeInitialized=()=>{}}catch(e){}poll()};
-  document.head.appendChild(s)});
+  next()});
  return cvP}
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -624,7 +634,7 @@ async function addFiles(files,code){const list=[...files];const added=[];let i=0
  if(!SCAN.ready())status('Đang tải bộ quét tài liệu (lần đầu ~4MB)…',.02);
  await SCAN.loadCV();showEng();
  for(const f of list){i++;status(`Đang quét tệp ${i}/${list.length}: ${f.name||'ảnh'}`,i/list.length*(code?1:.4));
-  let parts;try{parts=await fileToCanvases(f)}catch(e){toast('Không đọc được tệp '+(f.name||''));continue}
+  let parts;try{parts=await fileToCanvases(f)}catch(e){console.error(e);toast(/\.pdf$/i.test(f.name||'')?pdfErr(f.name,e):'Không đọc được tệp '+(f.name||''),6000);continue}
   for(const {c,pdf} of parts){let q=null;if(!pdf){try{q=(await SCAN.detect(c)).q}catch(e){console.warn(e)}}
    const p={id:++S.seq,idx:S.seq,code:code||'KHAC',pos:0,rot:0,pdf,pageNo:null,side:null,filter:null,quad:q,auto:q,ow:c.width,oh:c.height,orig:await toBlob(c,.92)};
    p.pos=nextPos(p.code);await makeBase(p,c);S.pages.push(p);added.push(p);await finalize(p);
@@ -638,7 +648,7 @@ const isZip=f=>/\.zip$/i.test(f.name)||/zip/.test(f.type);
 const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',gif:'image/gif',bmp:'image/bmp',pdf:'application/pdf'};
 async function expandZips(files){const out=[];
  for(const f of files){if(!isZip(f)){out.push(f);continue}
-  status('Đang giải nén '+f.name+'…',.02);let z;try{z=await JSZip.loadAsync(f)}catch(e){toast('Không mở được '+f.name);continue}
+  status('Đang giải nén '+f.name+'…',.02);let z;try{z=await JSZip.loadAsync(f)}catch(e){toast(window.JSZip?'Không mở được '+f.name+': file ZIP bị lỗi':'Không mở được '+f.name+': không tải được thư viện giải nén (mạng chặn). Hãy tải lại trang (Ctrl+F5).',6000);continue}
   const ents=Object.values(z.files).filter(x=>!x.dir&&!/(^|\/)(__MACOSX|\.)/.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name,'vi',{numeric:true}));
   let n=0;for(const x of ents){const ext=(x.name.split('.').pop()||'').toLowerCase();if(!MIME[ext])continue;
    out.push(new File([await x.async('blob')],x.name.split('/').pop(),{type:MIME[ext]}));n++}
@@ -798,9 +808,21 @@ const deacc=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/
 const normT=s=>' '+deacc((s||'').toLowerCase()).replace(/[^a-z0-9\/]+/g,' ').replace(/\s+/g,' ').trim()+' ';
 const hasK=(n,k)=>n.indexOf(' '+k+' ')>=0;
 let ocrW=null;
-async function ocrWorker(onSt){if(ocrW)return ocrW;
- if(!window.Tesseract){onSt&&onSt('Đang tải bộ đọc chữ tiếng Việt (lần đầu ~15MB)…');await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=res;s.onerror=()=>rej(new Error('Không tải được bộ đọc chữ'));document.head.appendChild(s)})}
- ocrW=await Tesseract.createWorker('vie',1);return ocrW}
+function pdfErr(n,e){if(!window.pdfjsLib)return `Không mở được ${n}: không tải được thư viện đọc PDF (mạng chặn). Hãy tải lại trang (Ctrl+F5).`;
+ if(e&&e.name==='PasswordException')return `Không mở được ${n}: file PDF có đặt mật khẩu.`;
+ if(e&&/Invalid PDF|InvalidPDF|structure/i.test(e.message||e.name))return `Không mở được ${n}: file PDF bị lỗi hoặc chưa tải xong.`;
+ return `Không mở được ${n}: ${(e&&e.message)||e}`}
+const loadJS=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s)});
+async function ocrWorker(onSt){if(ocrW)return ocrW;const abs=p=>new URL(p,location.href).href;
+ // ưu tiên bộ đọc chữ lưu cùng trang (GitHub) — mạng cơ quan chặn CDN vẫn chạy được
+ const local={workerPath:abs('lib/tesseract/worker.min.js'),corePath:abs('lib/tesseract/core/'),langPath:abs('lib/tesseract/lang/')};
+ let useLocal=false;
+ if(!window.Tesseract){onSt&&onSt('Đang tải bộ đọc chữ tiếng Việt (lần đầu ~15MB)…');
+  try{if(location.protocol.startsWith('http')){await loadJS('lib/tesseract/tesseract.min.js');useLocal=!!window.Tesseract}}catch(e){}
+  if(!window.Tesseract)try{await loadJS('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js')}catch(e){throw new Error('Không tải được bộ đọc chữ (mạng chặn)')}}
+ try{ocrW=await Tesseract.createWorker('vie',1,useLocal?local:{})}
+ catch(e){if(!useLocal)throw e;ocrW=await Tesseract.createWorker('vie',1)}
+ return ocrW}
 function ocrPick(text){const n=normT(text),lines=(text||'').split('\n').filter(l=>l.trim()),top=normT(lines.slice(0,Math.max(6,Math.ceil(lines.length*.35))).join(' '));
  let best=null;
  for(const [code,strong,weak] of OCRKW){let sc=0;
@@ -858,7 +880,7 @@ async function ocrClassify(items,seq,onSt){const w=await ocrWorker(onSt);const o
 window.__T={ocrFeats,ocrGroup,titlePick,ocrPick,normT};
 /* ---------- giao diện ---------- */
 let stT;function status(t,f,id='st',pid='prog'){$(id).textContent=t||'';const pr=$(pid);if(f==null){pr.style.display='none';return}pr.style.display='block';pr.firstElementChild.style.width=Math.round(f*100)+'%';if(f>=1){clearTimeout(stT);stT=setTimeout(()=>pr.style.display='none',1200)}}
-let tT;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tT);tT=setTimeout(()=>e.style.display='none',3600)}
+let tT;function toast(t,ms){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tT);tT=setTimeout(()=>e.style.display='none',ms||3600)}
 function codeOptions(sel){const ap=new Set(applicable().map(d=>d[0]));const ds=[...docsAll().filter(d=>ap.has(d[0])),...docsAll().filter(d=>!ap.has(d[0])),KHAC];
  return ds.map(d=>`<option value="${esc(d[0])}"${d[0]===sel?' selected':''}>${esc(d[1])}${ap.has(d[0])||d[0]==='KHAC'?'':' (ngoài DM)'}</option>`).join('')}
 function strip(code){const ps=pagesOf(code);return `<div class="strip">${ps.map((p,i)=>`<div class="pg" data-id="${p.id}"><img src="${p.thumb}" alt="Trang ${i+1} – bấm để chỉnh" data-act="edit"><div class="n">Trang ${i+1}${p.warn?' · <b style="color:var(--red)">chưa cắt</b>':''}</div>
@@ -1047,7 +1069,7 @@ function spClear(){SP.pages.forEach(p=>URL.revokeObjectURL(p.thumb));SP.docs.for
 async function spRenderPage(pg,max){const pdf=SP.docs[pg.doc].pdf,page=await pdf.getPage(pg.n),v0=page.getViewport({scale:1}),v=page.getViewport({scale:max/Math.max(v0.width,v0.height)});
  const c=mk(v.width,v.height),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await page.render({canvasContext:x,viewport:v}).promise;return c}
 async function spAdd(files){for(const f of files){const buf=new Uint8Array(await f.arrayBuffer());let pdf;
-  try{pdf=await pdfjsLib.getDocument({data:buf.slice()}).promise}catch(e){toast('Không mở được '+f.name);continue}
+  try{pdf=await pdfjsLib.getDocument({data:buf.slice()}).promise}catch(e){console.error(e);toast(pdfErr(f.name,e),6000);continue}
   const di=SP.docs.push({buf,pdf,name:f.name})-1;
   for(let n=1;n<=pdf.numPages;n++){status(`Đang đọc ${f.name}: trang ${n}/${pdf.numPages}`,n/pdf.numPages*.3,'sst','sprog');
    const pg={id:++SP.seq,doc:di,n,code:'KHAC',rot:0};pg.thumb=URL.createObjectURL(await toBlob(await spRenderPage(pg,420),.8));SP.pages.push(pg)}}}
